@@ -84,3 +84,5 @@ mark a manual gate complete without its evidence.
 - [Milestone 8 wide source review](milestone-8-wide-source-review.md)
 
 - [Milestone 8 new candidate screening (`ODFL`, `IDXX`)](milestone-8-new-candidates-screen.md)
+
+- [Milestone 8 batch 2 deep screening (`FAST`, `CTAS`, `CDNS`, `SNPS`)](milestone-8-batch2-candidates.md)
