@@ -236,7 +236,9 @@ def process(sessions, run_id, owner, claim_data, bundle, now=None):
         }
         db.info["paper_cycle_verified"] = account.id
         config = OpenAccount.model_validate(account.config)
-        events = corporate_events(db, account, now)
+        events = corporate_events(
+            db, account, now, run.protocol["feed_providers"]["corporate_actions"]
+        )
         overdue = [
             e
             for e in events

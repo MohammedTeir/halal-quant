@@ -143,7 +143,7 @@ TradingView validation is an optional manual gate. Optional Pine source checks d
 - `/docs`: generated API documentation.
 
 Accepted candidates always return `authorized: false`. Same ID and payload is a
-no-op; same ID with different payload returns 412. New signals older than 15
+no-op; same ID with different payload returns 409. New signals older than 15
 minutes or over 30 seconds in the future return 422. Entry and exit candidates
 are technical observations, never broker orders. The freshness restriction on
 webhook observations is not a protective-order or portfolio-risk policy.
@@ -159,10 +159,14 @@ one clearly named synthetic `smoke:*` event and audit record to the development 
 The [advisory intelligence guide](docs/intelligence-decisions.md) explains source-bound
 quotes, model-version history, event windows and fail-closed decisions. The optional
 [Gemini adapter](docs/gemini.md) reads GEMINI_API_KEY and GEMINI_MODEL only on the
-backend and stays disabled until GEMINI_ENABLED=true. No real Gemini call has been
-used for the recorded acceptance tests. Public entry evaluations currently return WAIT_DATA; exits require
-authoritative ownership. Neither a positive model output nor a perfect score can
-provide missing compliance/risk/broker evidence or authorize trading.
+backend and stays disabled until GEMINI_ENABLED=true. Automated tests and CI use mocked
+responses; separate live diagnostics and one Termux NVDA advisory call are recorded under
+`reports/`. Public entry evaluations currently return WAIT_DATA; exits require
+authoritative ownership. Paper forward mode (`services/paper/forward.py`) bridges
+`WAIT_DATA` decisions only under a reviewed paper-scoped protocol by checking score
+and allowing `PROVIDER_UNVERIFIED`, without altering upstream authorization flags.
+Neither a positive model output nor a perfect score can provide missing
+compliance/risk/broker evidence or authorize trading.
 
 Test Gemini integration without a key or charges:
 
@@ -183,11 +187,11 @@ Open `/dashboard` after starting the API. English is the default; choose الع�
 The English-default dashboard supports Arabic, invitation-only accounts, backend
 roles, revocable server sessions, administrator-assisted password recovery,
 verified Telegram destinations and a durable delivery outbox. Apply migration
-`0007_access_delivery`, bootstrap your administrator locally, and configure the
+`0007_access_delivery` (or current head `0009_paper_forward`), bootstrap your administrator locally, and configure the
 bot token only on the server. Follow the [accounts, BotFather and worker guide](docs/milestone-7-accounts-telegram.md).
 Software verification is separate from your deployment's real-message acceptance;
 no emails or real Telegram messages are sent by tests.
 
-For Vercel + Render with external Neon/Supabase PostgreSQL, follow the [Arabic deployment guide](docs/deploy-vercel-render.ar.md). The Render API hostname must be configured in `vercel.json` before Vercel deployment; the initial `.invalid` target intentionally fails closed.
+For Vercel + Render with external Neon/Supabase PostgreSQL, follow the [Arabic deployment guide](docs/deploy-vercel-render.ar.md). `vercel.json` currently rewrites API and health requests to `https://halal-quant.onrender.com`; update that origin with `scripts/configure_vercel_api.mjs` before deploying to a different Render service.
 
-For a free Render API, use the [manual setup without Blueprint](docs/deploy-render-free.md). Continuous Telegram delivery still requires a suitable worker host.
+For a free Render API, use the [manual setup without Blueprint](docs/deploy-render-free.md). Continuous Telegram delivery still requires a suitable worker host. Note that `infra/docker/api.Dockerfile` expects a BuildKit secret (`id=proxy_ca,required=true`), and `docker-compose.yml` forwards only the core API keys (see `.env.example` for M5–M8 settings).

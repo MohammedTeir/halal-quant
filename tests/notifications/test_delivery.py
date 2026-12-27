@@ -332,3 +332,15 @@ def test_live_suite_preview_and_preferences_never_send(sessions):
     assert sender.calls == []
     with sessions() as db:
         assert db.scalar(select(Outbox)) is None
+
+
+def test_process_update_ignores_null_or_non_string_message_text(sessions):
+    from services.notifications.linking import process_update
+
+    for update in (
+        {"message": None},
+        {"message": {"text": None}},
+        {"message": {"text": 123}},
+        {},
+    ):
+        assert process_update(sessions, Transport(), update) is False

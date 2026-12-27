@@ -45,14 +45,14 @@ def _feed(session, provider, kind, as_of, policy, signal, purpose):
     before = (
         policy.news_lookback_hours
         if kind == "news"
-        else policy.earnings_before_hours
+        else policy.earnings_after_hours
         if purpose == "earnings"
         else policy.macro_after_hours
     )
     after = (
         0
         if kind == "news"
-        else policy.earnings_after_hours
+        else policy.earnings_before_hours
         if purpose == "earnings"
         else policy.macro_before_hours
     )
@@ -94,10 +94,19 @@ def intelligence_snapshot(session, signal, as_of, settings, policy):
         and _scope(row.payload, signal.symbol, signal.asset_class)
         and aware(row.published_at) >= as_of - timedelta(hours=policy.news_lookback_hours)
     ]
+    configured_calendar = {
+        p
+        for p in (
+            settings.calendar_provider,
+            settings.fomc_provider,
+            settings.earnings_provider if signal.asset_class == "stock" else None,
+        )
+        if p is not None
+    }
     calendar = [
         observation(row)
         for row in latest_events(session, "calendar", as_of)
-        if settings.calendar_provider is not None
+        if row.provider in configured_calendar
     ]
     windows = calendar_restrictions(calendar, signal.symbol, signal.asset_class, as_of, policy)
     active_ids = {row.id for row in latest_events(session, "news", as_of)}

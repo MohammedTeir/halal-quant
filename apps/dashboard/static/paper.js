@@ -42,7 +42,7 @@
       await api("paper/accounts",{account_id:x.id.value.trim(),initial_cash:x.cash.value,mode:x.mode.value,universe:{[symbol]:x.sector.value.trim()},asset_classes:{[symbol]:x.asset.value},policy});
     });
     if(!selected)return;
-    form(host,"order",f=>({symbol:selected.mode==="forward"?null:input(f,"symbol"),side:selected.mode==="forward"?null:select(f,"side",[["BUY","buy"],["SELL","sell"]]),quantity:input(f,"quantity","number","1"),stop:input(f,"stop","number","",false),decision:selected.mode==="forward"?input(f,"decision"):null}),async x=>{
+    form(host,"order",f=>{const symbol=selected.mode==="forward"?null:input(f,"symbol");const side=selected.mode==="forward"?null:select(f,"side",[["BUY","buy"],["SELL","sell"]]);const quantity=input(f,"quantity","number","1");const stop=input(f,"stop","number","",selected.mode==="forward"||side.value==="BUY");if(side)side.addEventListener("change",()=>{stop.required=side.value==="BUY";});const decision=selected.mode==="forward"?input(f,"decision"):null;return {symbol,side,quantity,stop,decision};},async x=>{
       const body={quantity:Number(x.quantity.value),...(x.stop.value?{stop_price:x.stop.value}:{})};
       await api(base()+(selected.mode==="forward"?"/decision-orders":"/orders"),selected.mode==="forward"?{...body,decision_id:x.decision.value.trim()}:{...body,command_id:command(),symbol:x.symbol.value.trim(),side:x.side.value});
     });

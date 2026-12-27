@@ -4,6 +4,7 @@ import argparse
 import json
 import time
 
+import httpx
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -97,19 +98,26 @@ def main():
             polled = True
             try:
                 poll_links(sessions, telegram)
-            except ValueError:
+            except (ValueError, SQLAlchemyError, httpx.HTTPError):
                 polled = False
                 print("Telegram linking unavailable; check server configuration.")
             if not args.link_only:
-                deliver_one(sessions, telegram)
+                try:
+                    deliver_one(sessions, telegram)
+                except (ValueError, SQLAlchemyError, httpx.HTTPError):
+                    polled = False
+                    print("Telegram delivery unavailable; will retry on next cycle.")
             if not args.once and polled and time.monotonic() - last_heartbeat >= 15:
-                heartbeat(
-                    sessions,
-                    mode="link-only" if args.link_only else "delivery",
-                    started=first_heartbeat,
-                )
-                first_heartbeat = False
-                last_heartbeat = time.monotonic()
+                try:
+                    heartbeat(
+                        sessions,
+                        mode="link-only" if args.link_only else "delivery",
+                        started=first_heartbeat,
+                    )
+                    first_heartbeat = False
+                    last_heartbeat = time.monotonic()
+                except SQLAlchemyError:
+                    print("Telegram heartbeat unavailable; will retry on next cycle.")
             if args.once:
                 break
             time.sleep(1)

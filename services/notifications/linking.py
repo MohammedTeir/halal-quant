@@ -10,8 +10,13 @@ from services.notifications.models import Destination, OneTimeToken, ServiceStat
 
 
 def process_update(sessions, telegram, update):
-    message = update.get("message", {})
-    words = message.get("text", "").split()
+    message = update.get("message")
+    if not isinstance(message, dict):
+        return False
+    text = message.get("text")
+    if not isinstance(text, str):
+        return False
+    words = text.split()
     if len(words) != 2 or words[0].split("@")[0] not in ("/link", "/start"):
         return False
     code = words[1]

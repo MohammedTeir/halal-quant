@@ -326,3 +326,45 @@ def test_lease_expiring_during_cycle_rolls_back_all_matching(forward_env, monkey
     with sessions() as db:
         assert len(engine.entries(db, "forward-test")) == 1
         assert not engine.quotes(db, "forward-test")
+
+
+def test_corporate_events_scoped_to_protocol_provider(forward_env):
+    from apps.api.db import CorporateActionRecord
+
+    sessions, now, *_ = forward_env
+    with sessions.begin() as db:
+        db.add(
+            CorporateActionRecord(
+                id="e" * 64,
+                provider="other-provider",
+                item_id="split-other",
+                revision=1,
+                published_at=now,
+                received_at=now,
+                payload={
+                    "symbol": "AAPL",
+                    "effective_at": (now + timedelta(days=1)).isoformat(),
+                    "action_type": "split",
+                    "split_ratio": "2",
+                },
+            )
+        )
+    with sessions() as db:
+        account = db.get(forward.PaperAccount, "forward-test")
+        assert forward.corporate_events(db, account, now, "corporate_actions-fixture") == []
+        assert len(forward.corporate_events(db, account, now, "other-provider")) == 1
+
+
+def test_elapsed_gate_uses_protocol_minimum_sessions(forward_env):
+    sessions, now, *_ = forward_env
+    with sessions.begin() as db:
+        run = db.get(forward.PaperRun, "run-test")
+        run.protocol = run.protocol | {"minimum_sessions": 25}
+        run.state = run.state | {
+            "started_at": now.isoformat(),
+            "last_seen": (now + timedelta(days=21)).isoformat(),
+        }
+    with sessions() as db:
+        run = db.get(forward.PaperRun, "run-test")
+        result = forward.report(db, run, now + timedelta(days=21))
+    assert "INSUFFICIENT_ACTUAL_ELAPSED_TIME" in result["blockers"]
