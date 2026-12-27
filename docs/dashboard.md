@@ -1,6 +1,7 @@
 # Dashboard
 
-Open `http://127.0.0.1:8000/dashboard` after starting the API and applying migrations.
+The primary web terminal lives in `apps/web/` (Next.js 15 App Router + React 19 + TypeScript static export, deployed on Vercel via `vercel.json` to `apps/web/out` using [`DESIGN.md`](../DESIGN.md)). For direct local backend inspection without Node, the legacy FastAPI-served static UI remains at `http://127.0.0.1:8000/dashboard`.
+
 The dashboard defaults to **English (LTR)**. Select **العربية** in the header for
 Arabic (RTL). Switching languages updates navigation, messages, tables, dates and
 notification previews without logging out or fetching data again. The language
@@ -28,5 +29,4 @@ Arabic. Each preview includes `language`, selected `text`, and both `texts.en` a
 `texts.ar`. The preview endpoint never sends messages. Persistent delivery uses a separate
 server outbox and configured worker. See [accounts, BotFather and delivery setup](milestone-7-accounts-telegram.md).
 
-The frontend is served by FastAPI on the same origin, with a strict CSP and no
-external scripts or fonts. [Arabic operations guide](milestone-7-dashboard.ar.md).
+The Vercel terminal (`apps/web/`) is built as a static export with self-hosted fonts and same-origin rewrites to the FastAPI API; the legacy `apps/dashboard/static/` fallback remains served by FastAPI at `/dashboard` on the same origin. Both enforce strict CSP with no external scripts or fonts. [Arabic operations guide](milestone-7-dashboard.ar.md).
