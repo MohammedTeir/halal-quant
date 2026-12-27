@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-27T19:36:52.448492+00:00",
+  "approved": false,
+  "ftse_pdf_refreshed": true,
+  "files": {
+    "methodology-ftse-yasaar-draft.json": "19b354a45fc3427fc2f8bcb8313650ddbffb4cdf904cd99097a25f2e4b11aac2",
+    "asset-odfl-draft.json": "02d7b1e737a9a39f5848da7c3d6f516954d1453574235d9fea3a0ec20c30b102",
+    "asset-idxx-draft.json": "f8fdd333266adcd89668fc506c5dbbfecf3cde0924bcaafed410a432daf94616",
+    "asset-fast-draft.json": "ab7f0a6a424b8ceda8de27b621552693a027da4a157ae77091489d18ccb62952",
+    "asset-cdns-draft.json": "e804c9876550ae12c4f9dc931c76ece2d45cd497e92ebe0f5daa11ddf7e974e6"
+  }
+}

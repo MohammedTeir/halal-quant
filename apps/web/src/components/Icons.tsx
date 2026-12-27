@@ -157,3 +157,13 @@ export function IconRefresh({ size = 16 }: IconProps) {
     </svg>
   );
 }
+
+export function IconReviews({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M5 3.5h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z" />
+      <path d="M7.2 10.2 9.1 12l3.7-3.8" />
+    </svg>
+  );
+}
+

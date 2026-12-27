@@ -1,0 +1,59 @@
+{
+  "note": "DRAFT PENDING HUMAN REVIEW \u2014 not approved. Fastenal Company (FAST) 10-Q period 2026-09-30 (accession 0000815556-26-000049). All values in USD (from 10-Q USD millions). Total-liabilities upper bound is 24.4831% < 33.333%. Open items: Confirm \u00a74.3.1 business-activity classification (industrial/construction fastener & MRO supply distribution; verify no prohibited product lines or dedicated defense manufacturing).; Confirm FY25 10-K breakdown of Other assets ($134.1M) for any undisclosed debt investments.",
+  "references": [
+    "https://www.sec.gov/Archives/edgar/data/815556/000081555626000049/fast-20260930.htm"
+  ],
+  "record_id": "asset-fast-2026-09-30-draft",
+  "sector": "industrials",
+  "assessment": {
+    "symbol": "FAST",
+    "asset_class": "stock",
+    "status": "PENDING",
+    "methodology": "paper-ftse-assets-core-v1",
+    "evidence": {
+      "evidence_id": "sec-fast-2026-09-30",
+      "provider": "sec_edgar",
+      "document_sha256": "360c3b6f5bdd8b077d4403dba0b2fc87301297273db73d15f7c3b93ac5af25a6",
+      "observed_at": "2026-12-27T19:36:52.448492Z",
+      "recorded_at": "2026-12-27T19:36:52.448492Z",
+      "effective_at": "2026-12-27T19:36:52.448492Z",
+      "expires_at": "2027-02-25T19:36:52.448492Z"
+    },
+    "purification_guidance": "Pending human Shariah/compliance review. Confirm FTSE Yasaar v4.6 \u00a74.4 dividend purification applicability and exact ratio before approving.",
+    "business_activity_pass": null,
+    "financial_ratios_pass": null,
+    "fund_mandate_pass": null,
+    "holdings_process_pass": null,
+    "fund_structure_pass": null,
+    "shariah_supervision_pass": null,
+    "gold_ownership_pass": null,
+    "gold_possession_pass": null,
+    "gold_custody_pass": null,
+    "gold_settlement_pass": null,
+    "gold_redemption_pass": null
+  },
+  "instrument": {
+    "symbol": "FAST",
+    "asset_class": "stock",
+    "kind": "equity",
+    "evidence": {
+      "evidence_id": "sec-fast-2026-09-30",
+      "provider": "sec_edgar",
+      "document_sha256": "360c3b6f5bdd8b077d4403dba0b2fc87301297273db73d15f7c3b93ac5af25a6",
+      "observed_at": "2026-12-27T19:36:52.448492Z",
+      "recorded_at": "2026-12-27T19:36:52.448492Z",
+      "effective_at": "2026-12-27T19:36:52.448492Z",
+      "expires_at": "2027-02-25T19:36:52.448492Z"
+    },
+    "settlement_and_possession_pass": null
+  },
+  "financials": {
+    "denominator": "total_assets",
+    "denominator_value": "5494400000.0",
+    "debt": "100000000.0",
+    "interest_assets": "211900000.0",
+    "total_revenue": "7051900000.0",
+    "impure_revenue": "4300000.0",
+    "receivables_cash": "1827100000.0"
+  }
+}

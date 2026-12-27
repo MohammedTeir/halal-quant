@@ -16,6 +16,7 @@ import {
   IconPaper,
   IconPortfolio,
   IconResearch,
+  IconReviews,
   IconSignals,
 } from "@/components/Icons";
 import { useAuth, useI18n } from "@/components/Providers";
@@ -34,6 +35,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/signals/", key: "navSignals", Icon: IconSignals },
   { href: "/portfolio/", key: "navPortfolio", Icon: IconPortfolio },
   { href: "/paper/", key: "navPaper", Icon: IconPaper },
+  { href: "/reviews/", key: "navReviews", Icon: IconReviews },
   { href: "/research/", key: "navResearch", Icon: IconResearch },
   { href: "/notifications/", key: "navNotifications", Icon: IconBell },
   { href: "/audit/", key: "navAudit", Icon: IconAudit },

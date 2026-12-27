@@ -1,0 +1,59 @@
+{
+  "note": "DRAFT PENDING HUMAN REVIEW \u2014 not approved. Old Dominion Freight Line, Inc. (ODFL) 10-Q period 2026-09-30 (accession 0000878927-26-000033). All values in USD (from 10-Q USD thousands). Debt uses mapped carrying debt; total-liabilities upper bound is 20.7359% < 33.333%. Open items: Verify primary FY25 10-K footnote composition of Other assets ($287,952k) and Other expense, net ($3,599k debit) for any COLI, investee income, or gross non-operating gains.; Confirm \u00a74.3.1 business-activity classification (general common-carrier less-than-truckload freight; check any dedicated prohibited-cargo disclosure).; Confirm dividend purification rate applies only after reviewer approval and official methodology acceptance.",
+  "references": [
+    "https://www.sec.gov/Archives/edgar/data/878927/000087892726000033/odfl-20260930.htm"
+  ],
+  "record_id": "asset-odfl-2026-09-30-draft",
+  "sector": "industrials",
+  "assessment": {
+    "symbol": "ODFL",
+    "asset_class": "stock",
+    "status": "PENDING",
+    "methodology": "paper-ftse-assets-core-v1",
+    "evidence": {
+      "evidence_id": "sec-odfl-2026-09-30",
+      "provider": "sec_edgar",
+      "document_sha256": "da003bf89446a977044c2a4c4c2b0b4915f0ab2970221aa4be261b676aa348c4",
+      "observed_at": "2026-12-27T19:36:52.448492Z",
+      "recorded_at": "2026-12-27T19:36:52.448492Z",
+      "effective_at": "2026-12-27T19:36:52.448492Z",
+      "expires_at": "2027-02-25T19:36:52.448492Z"
+    },
+    "purification_guidance": "Pending human Shariah/compliance review. Confirm FTSE Yasaar v4.6 \u00a74.4 dividend purification applicability and exact ratio before approving.",
+    "business_activity_pass": null,
+    "financial_ratios_pass": null,
+    "fund_mandate_pass": null,
+    "holdings_process_pass": null,
+    "fund_structure_pass": null,
+    "shariah_supervision_pass": null,
+    "gold_ownership_pass": null,
+    "gold_possession_pass": null,
+    "gold_custody_pass": null,
+    "gold_settlement_pass": null,
+    "gold_redemption_pass": null
+  },
+  "instrument": {
+    "symbol": "ODFL",
+    "asset_class": "stock",
+    "kind": "equity",
+    "evidence": {
+      "evidence_id": "sec-odfl-2026-09-30",
+      "provider": "sec_edgar",
+      "document_sha256": "da003bf89446a977044c2a4c4c2b0b4915f0ab2970221aa4be261b676aa348c4",
+      "observed_at": "2026-12-27T19:36:52.448492Z",
+      "recorded_at": "2026-12-27T19:36:52.448492Z",
+      "effective_at": "2026-12-27T19:36:52.448492Z",
+      "expires_at": "2027-02-25T19:36:52.448492Z"
+    },
+    "settlement_and_possession_pass": null
+  },
+  "financials": {
+    "denominator": "total_assets",
+    "denominator_value": "5894180000",
+    "debt": "19998000",
+    "interest_assets": "466224000",
+    "total_revenue": "4479426000",
+    "impure_revenue": "8889000",
+    "receivables_cash": "1084471000"
+  }
+}
