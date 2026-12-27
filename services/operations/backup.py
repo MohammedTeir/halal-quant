@@ -144,6 +144,7 @@ def backup_and_verify(url, output_dir):
                     "0007_access_delivery",
                     "0008_paper_simulator",
                     "0009_paper_forward",
+                    "0010_totp_2fa",
                 }:
                     raise BackupFailure("Unsupported source application migration")
                 command(

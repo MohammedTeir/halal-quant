@@ -1,6 +1,8 @@
 """Persistent access and delivery state; opaque credentials are stored as hashes."""
 
-from sqlalchemy import JSON, Boolean, Integer, String
+from datetime import datetime
+
+from sqlalchemy import JSON, Boolean, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from apps.api.db import Base
@@ -13,6 +15,25 @@ class User(Base):
     password: Mapped[str] = mapped_column(String(256))
     role: Mapped[str] = mapped_column(String(24))
     enabled: Mapped[bool] = mapped_column(Boolean)
+    totp_secret: Mapped[str | None] = mapped_column(String(256), nullable=True, default=None)
+    totp_pending_secret: Mapped[str | None] = mapped_column(
+        String(256), nullable=True, default=None
+    )
+    totp_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    totp_enrolled_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=None
+    )
+    totp_last_step: Mapped[int | None] = mapped_column(Integer, nullable=True, default=None)
+
+
+class RecoveryCode(Base):
+    __tablename__ = "access_recovery_codes"
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    used_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, default=None
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class AccessSession(Base):

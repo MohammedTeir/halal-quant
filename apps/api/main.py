@@ -242,7 +242,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     != "controls-v1"
                 ):
                     raise HTTPException(503, "Controls lock migration required")
-                if version != "0009_paper_forward":
+                if version != "0010_totp_2fa":
                     raise HTTPException(503, "Database migration required")
         except SQLAlchemyError:
             raise HTTPException(503, "Database unavailable or migrations missing") from None

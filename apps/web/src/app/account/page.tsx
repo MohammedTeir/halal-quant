@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IconRefresh } from "@/components/Icons";
 import { useAuth, useI18n, useToast } from "@/components/Providers";
+import { RecoveryCodesPanel } from "@/components/RecoveryCodes";
 import {
   CopyButton,
   EmptyState,
@@ -16,7 +17,16 @@ import {
 } from "@/components/Ui";
 import { ApiError, apiRequest } from "@/lib/api";
 import { roleLabel } from "@/lib/i18n";
-import type { DeliveryItem, Language, SessionItem, TelegramDestination, WorkerStatus } from "@/lib/types";
+import type {
+  DeliveryItem,
+  Language,
+  SessionItem,
+  TelegramDestination,
+  TotpConfirmResponse,
+  TotpSetupResponse,
+  TotpStatus,
+  WorkerStatus,
+} from "@/lib/types";
 
 function DestinationCard({
   dest,
@@ -132,6 +142,15 @@ export default function AccountPage() {
   const [destinations, setDestinations] = useState<TelegramDestination[]>([]);
   const [worker, setWorker] = useState<WorkerStatus | null>(null);
   const [deliveries, setDeliveries] = useState<DeliveryItem[]>([]);
+  const [totp, setTotp] = useState<TotpStatus | null>(null);
+  const [totpSetup, setTotpSetup] = useState<TotpSetupResponse | null>(null);
+  const [totpCode, setTotpCode] = useState("");
+  const [totpError, setTotpError] = useState("");
+  const [totpBusy, setTotpBusy] = useState(false);
+  const [regenPw, setRegenPw] = useState("");
+  const [regenCode, setRegenCode] = useState("");
+  const [regenError, setRegenError] = useState("");
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [linkCode, setLinkCode] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -143,20 +162,25 @@ export default function AccountPage() {
 
   const curRef = useRef<HTMLInputElement>(null);
   const newRef = useRef<HTMLInputElement>(null);
+  const totpCodeRef = useRef<HTMLInputElement>(null);
+  const regenPwRef = useRef<HTMLInputElement>(null);
+  const regenCodeRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, d, w, h] = await Promise.all([
+      const [s, d, w, h, ts] = await Promise.all([
         apiRequest<{ items: SessionItem[] }>("/api/v1/auth/sessions"),
         apiRequest<{ items: TelegramDestination[] }>("/api/v1/telegram/destinations"),
         apiRequest<WorkerStatus>("/api/v1/telegram/worker-status"),
         apiRequest<{ items: DeliveryItem[] }>("/api/v1/telegram/deliveries"),
+        apiRequest<TotpStatus>("/api/v1/auth/totp/status"),
       ]);
       setSessions(s.items);
       setDestinations(d.items);
       setWorker(w);
       setDeliveries(h.items);
+      setTotp(ts);
     } catch {
       push(t("actionFailed"), "crimson");
     } finally {
@@ -203,6 +227,97 @@ export default function AccountPage() {
     }
   };
 
+  const handleStartTotp = async () => {
+    if (totpBusy) return;
+    setTotpBusy(true);
+    setTotpError("");
+    try {
+      const res = await apiRequest<TotpSetupResponse>("/api/v1/auth/totp/setup", {
+        method: "POST",
+        csrf,
+        body: {},
+      });
+      setTotpSetup(res);
+      setTotpCode("");
+      requestAnimationFrame(() => totpCodeRef.current?.focus());
+    } catch (error) {
+      setTotpError(
+        error instanceof ApiError && error.status === 503 ? t("totpKeyMissing") : t("actionFailed"),
+      );
+    } finally {
+      setTotpBusy(false);
+    }
+  };
+
+  const handleConfirmTotp = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (totpBusy) return;
+    if (!totpCode.trim()) {
+      setTotpError(t("totpCodeRequired"));
+      totpCodeRef.current?.focus();
+      return;
+    }
+    setTotpBusy(true);
+    setTotpError("");
+    try {
+      const res = await apiRequest<TotpConfirmResponse>("/api/v1/auth/totp/confirm", {
+        method: "POST",
+        csrf,
+        body: { code: totpCode.trim() },
+      });
+      setRecoveryCodes(res.recovery_codes);
+      setTotpSetup(null);
+      setTotpCode("");
+      push(t("actionRecorded"), "pine");
+      await load();
+    } catch (error) {
+      setTotpError(
+        error instanceof ApiError && error.status === 429 ? t("rateLimited") : t("totpInvalidCode"),
+      );
+      totpCodeRef.current?.focus();
+    } finally {
+      setTotpBusy(false);
+    }
+  };
+
+  const handleRegenCodes = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (totpBusy) return;
+    if (!regenPw) {
+      setRegenError(t("passwordRequired"));
+      regenPwRef.current?.focus();
+      return;
+    }
+    if (!regenCode.trim()) {
+      setRegenError(t("totpCodeRequired"));
+      regenCodeRef.current?.focus();
+      return;
+    }
+    setTotpBusy(true);
+    setRegenError("");
+    try {
+      const res = await apiRequest<{ ok: true; recovery_codes: string[] }>(
+        "/api/v1/auth/totp/recovery-codes",
+        {
+          method: "POST",
+          csrf,
+          body: { current_password: regenPw, code: regenCode.trim() },
+        },
+      );
+      setRecoveryCodes(res.recovery_codes);
+      setRegenPw("");
+      setRegenCode("");
+      push(t("actionRecorded"), "pine");
+      await load();
+    } catch (error) {
+      setRegenError(
+        error instanceof ApiError && error.status === 401 ? t("totpInvalidCode") : t("actionFailed"),
+      );
+    } finally {
+      setTotpBusy(false);
+    }
+  };
+
   return (
     <>
       <PageHeader
@@ -233,6 +348,10 @@ export default function AccountPage() {
         }
       />
 
+      {recoveryCodes ? (
+        <RecoveryCodesPanel codes={recoveryCodes} onDone={() => setRecoveryCodes(null)} />
+      ) : null}
+
       <div className="equal-col">
         <section className="card">
           <div className="card-head">
@@ -250,12 +369,149 @@ export default function AccountPage() {
             </div>
             <div className="kv-row">
               <span className="kv-key">{t("securityRoadmapTitle")}</span>
-              <StatusPill tone="ochre">{t("planned")}</StatusPill>
+              <StatusPill tone={totp?.enabled ? "pine" : "ochre"}>
+                {totp?.enabled ? t("totpEnabled") : t("totpNotEnrolled")}
+              </StatusPill>
             </div>
+            {totp ? (
+              <div className="kv-row">
+                <span className="kv-key">{t("totpCodesRemaining")}</span>
+                <span className="num">{formatNumber(totp.recovery_codes_remaining, lang)}</span>
+              </div>
+            ) : null}
+            {totp ? (
+              <div className="kv-row">
+                <span className="kv-key">Policy</span>
+                <StatusPill tone={totp.required ? "ochre" : "neutral"}>
+                  {totp.required ? t("totpRequired") : t("totpOptional")}
+                </StatusPill>
+              </div>
+            ) : null}
           </div>
-          <p className="field-hint" style={{ display: "block", marginTop: 12 }}>
-            {t("securityRoadmapBody")}
-          </p>
+
+          <div style={{ marginTop: 14, borderTop: "1px solid var(--border)", paddingTop: 14 }} className="form-stack">
+            {totp && !totp.configured ? (
+              <p className="field-hint" style={{ display: "block" }}>{t("totpKeyMissing")}</p>
+            ) : null}
+            {totp && !totp.enabled && !totpSetup ? (
+              <div className="form-submit-row">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  aria-disabled={totpBusy || !totp.configured}
+                  onClick={() => totp.configured && void handleStartTotp()}
+                >
+                  {t("totpStartSetup")}
+                </button>
+                {totpError ? (
+                  <span className="form-status form-status-error" role="alert">
+                    {totpError}
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
+            {totpSetup ? (
+              <form onSubmit={handleConfirmTotp} noValidate className="form-stack">
+                <div className="card" style={{ background: "var(--surface-subtle)" }}>
+                  <p className="field-label" style={{ marginBottom: 6 }}>{t("totpManualKey")}</p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <code dir="ltr" className="mono" style={{ fontSize: 13, wordBreak: "break-all" }}>
+                      {totpSetup.secret}
+                    </code>
+                    <CopyButton value={totpSetup.secret} />
+                  </div>
+                  <p className="field-label" style={{ marginTop: 10, marginBottom: 4 }}>{t("totpUriLabel")}</p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <code dir="ltr" className="mono" style={{ fontSize: 11, wordBreak: "break-all" }}>
+                      {totpSetup.otpauth_uri}
+                    </code>
+                    <CopyButton value={totpSetup.otpauth_uri} />
+                  </div>
+                  <p className="field-hint" style={{ display: "block", marginTop: 8 }}>
+                    {t("totpManualNote")}
+                  </p>
+                </div>
+                <Field id="totpSetupCode" label={t("totpEnterCode")} error={totpError}>
+                  <input
+                    ref={totpCodeRef}
+                    id="totpSetupCode"
+                    type="text"
+                    inputMode="numeric"
+                    dir="ltr"
+                    className="input mono"
+                    autoComplete="one-time-code"
+                    value={totpCode}
+                    onChange={(e) => {
+                      setTotpCode(e.target.value);
+                      if (totpError) setTotpError("");
+                    }}
+                    aria-invalid={Boolean(totpError)}
+                    aria-describedby={totpError ? "totpSetupCode-error" : undefined}
+                  />
+                </Field>
+                <div className="btn-row">
+                  <button type="submit" className="btn btn-primary" aria-disabled={totpBusy}>
+                    {totpBusy ? t("saving") : t("totpConfirmBtn")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      setTotpSetup(null);
+                      setTotpCode("");
+                      setTotpError("");
+                    }}
+                  >
+                    {t("cancelOrder")}
+                  </button>
+                </div>
+              </form>
+            ) : null}
+            {totp?.enabled ? (
+              <form onSubmit={handleRegenCodes} noValidate className="form-stack">
+                <p style={{ fontWeight: 600, fontSize: 14 }}>{t("totpRegenTitle")}</p>
+                <p className="field-hint" style={{ display: "block" }}>{t("totpRegenHint")}</p>
+                <Field id="regenPw" label={t("currentPassword")}>
+                  <input
+                    ref={regenPwRef}
+                    id="regenPw"
+                    type="password"
+                    dir="ltr"
+                    className="input"
+                    autoComplete="current-password"
+                    value={regenPw}
+                    onChange={(e) => {
+                      setRegenPw(e.target.value);
+                      if (regenError) setRegenError("");
+                    }}
+                  />
+                </Field>
+                <Field id="regenCode" label={t("totpCodeLabel")} error={regenError}>
+                  <input
+                    ref={regenCodeRef}
+                    id="regenCode"
+                    type="text"
+                    inputMode="numeric"
+                    dir="ltr"
+                    className="input mono"
+                    autoComplete="one-time-code"
+                    value={regenCode}
+                    onChange={(e) => {
+                      setRegenCode(e.target.value);
+                      if (regenError) setRegenError("");
+                    }}
+                    aria-invalid={Boolean(regenError)}
+                    aria-describedby={regenError ? "regenCode-error" : undefined}
+                  />
+                </Field>
+                <div className="form-submit-row">
+                  <button type="submit" className="btn" aria-disabled={totpBusy}>
+                    {totpBusy ? t("saving") : t("totpRegenBtn")}
+                  </button>
+                </div>
+              </form>
+            ) : null}
+          </div>
         </section>
 
         <section className="card">

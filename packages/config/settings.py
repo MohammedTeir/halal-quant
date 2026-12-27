@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     dashboard_api_key: str = ""
     session_cookie_secure: bool = True
     session_hours: int = Field(default=12, ge=1, le=168)
+    totp_encryption_key: SecretStr = SecretStr("")
+    totp_required: bool = False
     public_base_url: str = "https://localhost"
     telegram_bot_token: SecretStr = SecretStr("")
     tradingview_webhook_key: str = ""
@@ -79,6 +81,10 @@ class Settings(BaseSettings):
         ]
         if len(keys) != len(set(keys)):
             raise ValueError("All API credentials must be distinct")
+        if self.totp_encryption_key.get_secret_value().strip():
+            from services.accounts.totp import validate_encryption_key
+
+            validate_encryption_key(self.totp_encryption_key.get_secret_value())
         return self
 
 

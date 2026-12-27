@@ -33,6 +33,7 @@ def check_configuration(sessions, telegram, expected_bot=None):
                 "0007_access_delivery",
                 "0008_paper_simulator",
                 "0009_paper_forward",
+                "0010_totp_2fa",
             } or states != {
                 "access",
                 "delivery",

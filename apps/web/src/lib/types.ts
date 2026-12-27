@@ -13,11 +13,38 @@ export interface UserView {
   email: string;
   role: Role;
   enabled: boolean;
+  totp_enabled?: boolean;
 }
 
 export interface MeResponse {
   user: UserView;
   csrf: string;
+}
+
+export type LoginResponse =
+  | MeResponse
+  | { requires_totp: true; challenge: string; expires_in: number }
+  | { requires_totp_setup: true; challenge: string; expires_in: number };
+
+export interface TotpStatus {
+  enabled: boolean;
+  required: boolean;
+  configured: boolean;
+  enrolled_at: string | null;
+  recovery_codes_remaining: number;
+}
+
+export interface TotpSetupResponse {
+  secret: string;
+  otpauth_uri: string;
+  issuer: string;
+}
+
+export interface TotpConfirmResponse {
+  ok: true;
+  user: UserView;
+  csrf?: string;
+  recovery_codes: string[];
 }
 
 export interface OverviewResponse {

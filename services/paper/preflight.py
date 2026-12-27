@@ -24,7 +24,7 @@ def inspect(sessions, settings):
         blockers.append("ALPACA_NOT_CONFIGURED")
     with sessions() as db:
         revision = db.scalar(text("SELECT version_num FROM alembic_version"))
-        if revision != "0009_paper_forward":
+        if revision != "0010_totp_2fa":
             return {"status": "BLOCKED", "blockers": ["MIGRATION_REQUIRED"]}
         roles = {
             role: db.scalar(
