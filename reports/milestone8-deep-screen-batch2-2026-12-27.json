@@ -1,0 +1,216 @@
+{
+  "generated_at": "2026-12-27",
+  "methodology": "paper-ftse-assets-core-v1 (PENDING; static research screen only)",
+  "auto_approval_performed": false,
+  "primary_filing_deep_reviews": [
+    {
+      "symbol": "FAST",
+      "company": "Fastenal Company",
+      "cik": "0000815556",
+      "filing": {
+        "form": "10-Q",
+        "accession": "0000815556-26-000049",
+        "report_date": "2026-09-30",
+        "filing_date": "2026-10-19",
+        "url": "https://www.sec.gov/Archives/edgar/data/815556/000081555626000049/fast-20260930.htm",
+        "sha256": "360c3b6f5bdd8b077d4403dba0b2fc87301297273db73d15f7c3b93ac5af25a6",
+        "bytes": 1239504
+      },
+      "units": "USD_millions",
+      "status": "STRONG_CANDIDATE_FINANCIAL_CORE_BOUNDS_PASS_PENDING_HUMAN_REVIEW",
+      "approved": false,
+      "values": {
+        "total_assets": "5494.4",
+        "total_liabilities_derived": "1345.2",
+        "mapped_debt_current_plus_lt": "100.0",
+        "cash_and_cash_equivalents": "211.9",
+        "accounts_receivable_net": "1615.2",
+        "other_current_assets": "215.8",
+        "other_assets_noncurrent": "134.1",
+        "net_sales_9m_2026": "7051.9",
+        "interest_income_9m_2026": "4.3",
+        "finance_lease_mentions": 0,
+        "restricted_cash_mentions": 0
+      },
+      "ftse_yasaar_v4_6_static_bounds": {
+        "debt_to_assets_mapped_pct": "1.8200",
+        "debt_to_assets_total_liabilities_upper_bound_pct": "24.4831",
+        "debt_threshold": "< 33.333%",
+        "debt_passes_upper_bound": true,
+        "cash_interest_to_assets_mapped_pct": "3.8567",
+        "cash_interest_to_assets_extreme_upper_bound_pct": "10.2250",
+        "cash_interest_threshold": "< 33.333%",
+        "cash_interest_passes_upper_bound": true,
+        "receivables_cash_to_assets_pct": "33.2539",
+        "receivables_cash_threshold": "< 50.0%",
+        "receivables_cash_passes_upper_bound": true,
+        "interest_income_to_revenue_9m_pct": "0.0610",
+        "income_threshold": "<= 5.0%"
+      },
+      "open_human_review_items": [
+        "Confirm \u00a74.3.1 business-activity classification (industrial/construction fastener & MRO supply distribution; verify no prohibited product lines or dedicated defense manufacturing).",
+        "Confirm FY25 10-K breakdown of Other assets ($134.1M) for any undisclosed debt investments."
+      ]
+    },
+    {
+      "symbol": "CTAS",
+      "company": "Cintas Corporation",
+      "cik": "0000723254",
+      "filing": {
+        "form": "10-Q",
+        "accession": "0000723254-26-000047",
+        "report_date": "2026-08-31",
+        "filing_date": "2026-10-07",
+        "url": "https://www.sec.gov/Archives/edgar/data/723254/000072325426000047/ctas-20260831.htm",
+        "sha256": "061868b6a1309cb321ccf1d14702515c29f375d12662b229eace2760ba0b42c6",
+        "bytes": 1065578
+      },
+      "units": "USD_thousands",
+      "status": "CANDIDATE_MAPPED_PASS_PENDING_ACCRUED_LIAB_AND_HUMAN_REVIEW",
+      "approved": false,
+      "values": {
+        "total_assets": "10652735",
+        "total_liabilities": "5448203",
+        "mapped_debt_current_plus_lt": "2428845",
+        "cash_and_cash_equivalents": "243599",
+        "investments_noncurrent": "448875",
+        "accounts_receivable_net": "1587573",
+        "prepaid_and_other_current": "357292",
+        "other_assets_noncurrent": "407479",
+        "total_revenue_3m_2026_08_31": "3013981",
+        "interest_income_3m": "2649",
+        "other_revenue_line_3m": "719245",
+        "finance_lease_mentions": 0,
+        "restricted_cash_mentions": 0
+      },
+      "ftse_yasaar_v4_6_static_bounds": {
+        "debt_to_assets_mapped_pct": "22.8002",
+        "debt_threshold": "< 33.333%",
+        "debt_passes_mapped": true,
+        "debt_note": "Adding 100% of current/LT accrued liabilities ($1,382,133k) would exceed 33.333%; verify Accrued liabilities footnote composition before approving.",
+        "cash_interest_to_assets_mapped_pct": "6.5004",
+        "cash_interest_to_assets_extreme_upper_bound_pct": "13.6795",
+        "cash_interest_threshold": "< 33.333%",
+        "cash_interest_passes_upper_bound": true,
+        "receivables_cash_to_assets_pct": "17.1897",
+        "receivables_cash_threshold": "< 50.0%",
+        "receivables_cash_passes_upper_bound": true,
+        "interest_income_to_revenue_3m_pct": "0.0879",
+        "income_threshold": "<= 5.0%"
+      },
+      "open_human_review_items": [
+        "Verify Accrued liabilities ($841,215k current + $540,918k LT) footnote contains no undisclosed borrowings or finance leases.",
+        "Classify Investments ($448,875k; already conservatively included in cash+interest upper bound).",
+        "Confirm \u00a74.3.1 business-activity classification for Uniform Rental/Facility Services and Other ($719.2M: First Aid & Safety / Fire Protection)."
+      ]
+    },
+    {
+      "symbol": "CDNS",
+      "company": "Cadence Design Systems, Inc.",
+      "cik": "0000813672",
+      "filing": {
+        "form": "10-Q",
+        "accession": "0000813672-26-000121",
+        "report_date": "2026-09-30",
+        "filing_date": "2026-10-28",
+        "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000121/cdns-20260930.htm",
+        "sha256": "c7585ef6d3af90618af280ea0ec5ff396cdf80b1a786b1a55c68e2195eb3509d",
+        "bytes": 1647275
+      },
+      "units": "USD_thousands",
+      "status": "STRONG_CANDIDATE_FINANCIAL_CORE_BOUNDS_PASS_PENDING_HUMAN_REVIEW",
+      "approved": false,
+      "values": {
+        "total_assets": "12224774",
+        "mapped_debt_total": "2633242",
+        "other_long_term_liabilities": "760383",
+        "cash_and_cash_equivalents": "1452020",
+        "receivables_net": "1110591",
+        "prepaid_and_other_current": "342452",
+        "other_assets_noncurrent": "759660",
+        "total_revenue_9m_2026": "4691982",
+        "interest_income_9m": "37417",
+        "gain_on_investments_9m": "88611",
+        "gain_nqdc_trust_9m": "8562",
+        "other_income_net_9m": "52",
+        "finance_lease_mentions": 0,
+        "restricted_cash_mentions": 0
+      },
+      "ftse_yasaar_v4_6_static_bounds": {
+        "debt_to_assets_mapped_pct": "21.5402",
+        "debt_to_assets_with_other_lt_liab_pct": "27.7602",
+        "debt_threshold": "< 33.333%",
+        "debt_passes_upper_bound": true,
+        "cash_interest_to_assets_mapped_pct": "11.8777",
+        "cash_interest_to_assets_extreme_upper_bound_pct": "20.8931",
+        "cash_interest_threshold": "< 33.333%",
+        "cash_interest_passes_upper_bound": true,
+        "receivables_cash_to_assets_pct": "20.9624",
+        "receivables_cash_threshold": "< 50.0%",
+        "receivables_cash_passes_upper_bound": true,
+        "charged_nonop_income_to_revenue_9m_pct": "2.8696",
+        "interest_only_to_revenue_9m_pct": "0.7975",
+        "income_threshold": "<= 5.0%"
+      },
+      "open_human_review_items": [
+        "Inspect Note 12 investment activity and NQDC trust securities behind $88.6M + $8.6M gains (even fully charged, ratio is 2.8696% <= 5.0%).",
+        "Confirm \u00a74.3.1 business-activity classification (general-purpose EDA software/IP; verify no direct prohibited weapons/arms manufacturing).",
+        "Confirm AP & accrued liabilities ($805,365k) contains no undisclosed credit borrowings."
+      ]
+    },
+    {
+      "symbol": "SNPS",
+      "company": "Synopsys, Inc.",
+      "cik": "0000883241",
+      "filing": {
+        "form": "10-K",
+        "accession": "0000883241-26-000027",
+        "report_date": "2026-10-31",
+        "filing_date": "2026-12-17",
+        "url": "https://www.sec.gov/Archives/edgar/data/883241/000088324126000027/snps-20261031.htm",
+        "sha256": "a6c44012cd629f050671151c8e7bf0209b742a0da7e5fb53ab4803bc4761a2fd",
+        "bytes": 2923897
+      },
+      "units": "USD_thousands",
+      "status": "CANDIDATE_PENDING_DIVESTITURE_AND_HUMAN_REVIEW",
+      "approved": false,
+      "values": {
+        "total_assets": "48073866",
+        "total_liabilities": "17464659",
+        "mapped_debt_total": "10029093",
+        "liability_enclosure_upper_bound": "11553464",
+        "cash_st_inv_incl_restricted": "3603912",
+        "restricted_cash_note_usd_k": "4700",
+        "accounts_receivable_net": "1906978",
+        "prepaid_and_other_current": "1222245",
+        "other_long_term_assets": "1294447",
+        "total_revenue_fy26": "9773958",
+        "interest_income_fy26_approx_m": "72.8",
+        "deferred_comp_gain_fy26_approx_m": "44.6",
+        "other_net_fy26_approx_m": "21.9",
+        "gain_on_divestitures_fy26_approx_m": "425.4"
+      },
+      "ftse_yasaar_v4_6_static_bounds": {
+        "debt_to_assets_mapped_pct": "20.8618",
+        "debt_to_assets_liability_enclosure_upper_bound_pct": "24.0327",
+        "debt_threshold": "< 33.333%",
+        "debt_passes_upper_bound": true,
+        "cash_interest_to_assets_mapped_pct": "7.4966",
+        "cash_interest_to_assets_extreme_upper_bound_pct": "12.7317",
+        "cash_interest_threshold": "< 33.333%",
+        "cash_interest_passes_upper_bound": true,
+        "receivables_cash_to_assets_pct": "11.4607",
+        "receivables_cash_threshold": "< 50.0%",
+        "receivables_cash_passes_upper_bound": true,
+        "nonop_excl_divestiture_to_revenue_pct": "1.4252",
+        "nonop_if_divestiture_charged_pct": "5.7776",
+        "income_threshold": "<= 5.0%"
+      },
+      "open_human_review_items": [
+        "CRITICAL: FY26 includes a $425.4M Gain on divestitures \u2014 excluded yields 1.4252% <= 5.0%, but if charged yields 5.7776% > 5.0%. Human Shariah reviewer must classify the divested business and treatment of one-time divestiture gains.",
+        "Confirm \u00a74.3.1 business-activity classification (EDA software/IP; KPMG-audited FY26 10-K).",
+        "Confirm Other, net ($21.9M) and deferred-compensation plan assets ($44.6M gain) breakdown."
+      ]
+    }
+  ]
+}
