@@ -17,6 +17,7 @@ function UserRow({
   onToggle,
   onRecovery,
   onRevoke,
+  onResetTotp,
 }: {
   u: UserView;
   isSelf: boolean;
@@ -24,6 +25,7 @@ function UserRow({
   onToggle: (id: string, role: Role, enabled: boolean) => Promise<void>;
   onRecovery: (id: string) => Promise<void>;
   onRevoke: (id: string) => Promise<void>;
+  onResetTotp: (id: string) => Promise<void>;
 }) {
   const { lang, t } = useI18n();
   const [role, setRole] = useState<Role>(u.role);
@@ -57,6 +59,11 @@ function UserRow({
         </StatusPill>
       </td>
       <td>
+        <StatusPill tone={u.totp_enabled ? "pine" : "ochre"}>
+          {u.totp_enabled ? t("totpEnabled") : t("totpNotEnrolled")}
+        </StatusPill>
+      </td>
+      <td>
         <div className="btn-row">
           <button
             type="button"
@@ -72,6 +79,15 @@ function UserRow({
           <button type="button" className="btn btn-sm" onClick={() => void onRevoke(u.id)}>
             {t("revokeSessions")}
           </button>
+          {!isSelf && u.totp_enabled ? (
+            <button
+              type="button"
+              className="btn btn-danger-outline btn-sm"
+              onClick={() => void onResetTotp(u.id)}
+            >
+              {t("resetTotp")}
+            </button>
+          ) : null}
           {!isSelf ? (
             <button
               type="button"
@@ -246,6 +262,7 @@ export default function AdminUsersPage() {
                   <th>{t("colEmail")}</th>
                   <th>{t("colRole")}</th>
                   <th>{t("colEnabled")}</th>
+                  <th>{t("colTotp")}</th>
                   <th>{t("colAction")}</th>
                 </tr>
               </thead>
@@ -300,6 +317,18 @@ export default function AdminUsersPage() {
                           csrf,
                         });
                         push(t("actionRecorded"), "pine");
+                      } catch {
+                        push(t("actionFailed"), "crimson");
+                      }
+                    }}
+                    onResetTotp={async (id) => {
+                      try {
+                        await apiRequest(
+                          `/api/v1/admin/users/${encodeURIComponent(id)}/totp/reset`,
+                          { method: "POST", csrf },
+                        );
+                        push(t("totpResetDone"), "pine");
+                        await load();
                       } catch {
                         push(t("actionFailed"), "crimson");
                       }

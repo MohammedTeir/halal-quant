@@ -21,6 +21,7 @@
 | 2026-12-27 | Order `/_next/static/(.*)` *after* `/(.*)` in `vercel.json` headers and set `table.ledger th { text-align: start; }`. | Vercel merges headers in order and lets the last matching key win (fixing live `no-store` override on hashed bundles); explicit `text-align: start` overrides UA `th` centering in EN/AR while `th.num-col` preserves `text-align: end`. |
 | 2026-12-27 | Hide closed mobile drawer (`< 1024px`) with `inert`, `aria-hidden`, `visibility: hidden`, and `pointer-events: none`, plus `aria-controls` and focus restore. | Live prod check caught off-screen `.drawer-close` remaining visible/focusable when the drawer was closed. |
 | 2026-12-27 | Keep native `18×18px` checkboxes inside `min-height: 44px` `.checkbox-row` `<label>` elements on `/account/`. | Preserves crisp institutional checkbox sizing while meeting WCAG 2.5.8 via the `>= 44px` clickable label target. (Note: raw bounding-box scripts flag the inner `<input>` on populated Telegram rows.) |
+| 2026-12-27 | Implement TOTP 2FA (`0010_totp_2fa`) with Python stdlib RFC 6238, Encrypt-then-MAC (`TOTP_ENCRYPTION_KEY`), replay protection (`totp_last_step`), 10 SHA-256-hashed single-use recovery codes, and safe rollout flag `TOTP_REQUIRED=false`. | Zero extra pip dependencies and zero external QR image CDNs; fails closed (`503`) if `TOTP_ENCRYPTION_KEY` is absent; avoids locking out existing live sessions until the operator sets the key, enrolls, and enables `TOTP_REQUIRED=true`. |
 
 ---
 

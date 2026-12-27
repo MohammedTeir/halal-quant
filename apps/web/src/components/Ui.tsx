@@ -118,7 +118,7 @@ export function EmptyState({
   );
 }
 
-export function CopyButton({ value }: { value: string }) {
+export function CopyButton({ value, label }: { value: string; label?: string }) {
   const { t } = useI18n();
   const { push } = useToast();
   const handleCopy = async () => {
@@ -132,12 +132,13 @@ export function CopyButton({ value }: { value: string }) {
   return (
     <button
       type="button"
-      className="icon-btn"
+      className={label ? "btn" : "icon-btn"}
       onClick={handleCopy}
-      aria-label={`${t("copy")} ${shortHash(value)}`}
+      aria-label={label ? undefined : `${t("copy")} ${shortHash(value)}`}
       title={t("copy")}
     >
       <IconCopy />
+      {label ? <span>{label}</span> : null}
     </button>
   );
 }
