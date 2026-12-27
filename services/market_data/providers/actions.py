@@ -28,7 +28,16 @@ def normalize_actions(pages, symbol, start, end, observed_at):
             for kind, rows in groups.items():
                 for row in rows:
                     day = date.fromisoformat(row["ex_date"])
-                    if row["symbol"] != symbol or not start <= day <= end or row["id"] in seen:
+                    # Alpaca /v1/corporate-actions filters [start, end] by process_date,
+                    # which can be later than ex_date (for example, cash dividends).
+                    process_raw = row.get("process_date")
+                    process_day = (
+                        date.fromisoformat(process_raw) if process_raw is not None else None
+                    )
+                    in_window = (start <= day <= end) or (
+                        process_day is not None and start <= process_day <= end
+                    )
+                    if row["symbol"] != symbol or not in_window or row["id"] in seen:
                         raise ValueError("Wrong scope or duplicate corporate action")
                     seen.add(row["id"])
                     if row.get("foreign", False):
