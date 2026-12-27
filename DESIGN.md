@@ -18,6 +18,7 @@
 | 2026-12-27 | CSP waiver on static export: `script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'`. | Next.js 15 static export emits 35 deterministic inline RSC bootstrap `<script>` payloads per build (`check_csp.mjs`) and React inline `style` attributes. Static `vercel.json` cannot inject per-route dynamic hashes on rebuild without a custom middleware/server; strict `default-src 'self'`, `font-src 'self'`, `connect-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, `form-action 'self'` remain enforced, and `check_csp.mjs` blocks third-party CDNs and `verify_history`. |
 | 2026-12-27 | Cache immutable `/_next/static/*` assets (`max-age=31536000, immutable`) while keeping `Cache-Control: no-store` on HTML and `/api/v1/*`. | Resolves Phase 4 baseline finding where static CSS returned `no-store`. |
 | 2026-12-27 | Keep legacy `apps/dashboard/static/*` + `scripts/build_dashboard.mjs` intact alongside `apps/web/`. | Preserves existing FastAPI `/dashboard` routes and Python/Node deployment tests while Vercel builds and serves `apps/web/out`. |
+| 2026-12-27 | Order `/_next/static/(.*)` *after* `/(.*)` in `vercel.json` headers and set `table.ledger th { text-align: start; }`. | Vercel merges headers in order and lets the last matching key win (fixing live `no-store` override on hashed bundles); explicit `text-align: start` overrides UA `th` centering in EN/AR while `th.num-col` preserves `text-align: end`. |
 
 ---
 
