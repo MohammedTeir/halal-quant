@@ -130,3 +130,31 @@ def test_persistent_worker_status_is_private_and_detects_restart(client):
     )
     assert response.status_code == 200 and response.json()["restart_observed"]
     assert response.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize(
+    "kind",
+    ["db", "network", "value"],
+)
+def test_worker_survives_transient_delivery_error(client, monkeypatch, capsys, kind):
+    import httpx
+    from sqlalchemy.exc import OperationalError
+
+    error = {
+        "db": OperationalError("SELECT 1", {}, Exception("db down")),
+        "network": httpx.ConnectError("network down"),
+        "value": ValueError("transient bad payload"),
+    }[kind]
+    engine, telegram = Mock(), Mock()
+    sessions = object()
+    monkeypatch.setattr(worker, "session_factory", lambda _: (engine, sessions))
+    monkeypatch.setattr(worker, "Telegram", lambda _: telegram)
+    monkeypatch.setattr(worker, "poll_links", Mock())
+    monkeypatch.setattr(worker, "deliver_one", Mock(side_effect=error))
+    monkeypatch.setattr(sys, "argv", ["worker", "--once"])
+    worker.main()
+    out = capsys.readouterr().out
+    assert "Telegram delivery unavailable" in out
+    assert "db down" not in out and "network down" not in out
+    telegram.close.assert_called_once()
+    engine.dispose.assert_called_once()

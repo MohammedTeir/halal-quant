@@ -11,6 +11,8 @@ services:
     autoDeployTrigger: checksPass
     buildCommand: pip install uv==0.12.23 && uv sync --frozen --no-dev
     preDeployCommand: .venv/bin/alembic upgrade head
+    # Omit --proxy-headers/--forwarded-allow-ips=* on public origins to avoid spoofable X-Forwarded-For;
+    # per-account login rate limits still isolate users even behind a shared proxy IP.
     startCommand: .venv/bin/uvicorn apps.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health/ready
     envVars:

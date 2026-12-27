@@ -400,3 +400,27 @@ def test_events_to_persistent_outbox_and_mock_delivery(client, accounts):
     assert {r["status"] for r in client.get("/api/v1/telegram/deliveries").json()["items"]} == {
         "SENT"
     }
+
+
+def test_login_rate_limit_strips_whitespace(client, accounts):
+    from services.notifications.models import ServiceState
+
+    for padded in ("nobody@example.test", "  Nobody@Example.Test  "):
+        response = client.post(
+            "/api/v1/auth/login",
+            json={"email": padded, "password": "wrong-password-123"},
+        )
+        assert response.status_code == 401
+    bucket = int(time.time()) // 900
+    identity = f"login:{bucket}:" + digest("nobody@example.test")[:40]
+    with accounts() as db:
+        counter = db.get(ServiceState, identity)
+        assert counter is not None and counter.value == 2
+        assert (
+            len(
+                db.scalars(
+                    select(ServiceState).where(ServiceState.id.like(f"login:{bucket}:%"))
+                ).all()
+            )
+            == 2
+        )  # client IP + single normalized email bucket

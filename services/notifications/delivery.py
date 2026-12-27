@@ -124,7 +124,7 @@ def deliver_one(sessions, telegram, now=None, *, only_id=None):
         status, error = "UNCERTAIN", "TRANSPORT_UNCERTAIN"
     with locked(sessions, "delivery") as db:
         record = db.get(Outbox, identity)
-        if record.status != "SENDING":
+        if record is None or record.status != "SENDING":
             return True
         # The provider-wide pause still applies when this message exhausts its budget.
         if retry and error == "TELEGRAM_RATE_LIMIT":

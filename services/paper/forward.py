@@ -180,10 +180,10 @@ def protocol_settings(protocol):
     )
 
 
-def corporate_events(session, account, now):
+def corporate_events(session, account, now, provider=None):
     return [
         row
-        for row in latest_events(session, "corporate_actions", now)
+        for row in latest_events(session, "corporate_actions", now, provider)
         if row.payload["symbol"] in account.config["universe"]
         and aware(datetime.fromisoformat(row.payload["effective_at"])) >= aware(account.created_at)
     ]
@@ -323,7 +323,9 @@ def entry_guard(session, account, request, now):
         and now - timedelta(days=1)
         <= aware(datetime.fromisoformat(e.payload["effective_at"]))
         <= now + timedelta(days=3)
-        for e in corporate_events(session, account, now)
+        for e in corporate_events(
+            session, account, now, protocol["feed_providers"]["corporate_actions"]
+        )
     ):
         return ["CORPORATE_ACTION_EXCLUSION_WINDOW"]
     deadlines = [
@@ -518,7 +520,7 @@ def report(session, run, now=None):
         blockers.append("WORKER_STALE")
     if len(qualifying) < protocol["minimum_sessions"]:
         blockers.append("INSUFFICIENT_COMPLETE_MARKET_SESSIONS")
-    if elapsed < 20 * 86400:
+    if elapsed < protocol["minimum_sessions"] * 86400:
         blockers.append("INSUFFICIENT_ACTUAL_ELAPSED_TIME")
     if round_trips < protocol["minimum_round_trips"]:
         blockers.append("INSUFFICIENT_COMPLETED_EXIT_ORDERS")

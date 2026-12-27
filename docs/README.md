@@ -62,3 +62,23 @@ mark a manual gate complete without its evidence.
 - [Milestone 8 internal paper simulator and remaining forward acceptance](milestone-8-paper-trading.md)
 
 - [Milestone 8 forward configuration, review, Termux worker and genuine acceptance](milestone-8-forward-operations.md)
+
+- [Milestone 8 completion readiness](milestone-8-completion-readiness.md)
+
+- [Milestone 8 database readiness](milestone-8-database-readiness.md)
+
+- [Milestone 8 approval review](milestone-8-approval-review.md)
+
+- [Milestone 8 public methodology alternative](milestone-8-public-methodology-alternative.md)
+
+- [Milestone 8 filing facts](milestone-8-filing-facts.md)
+
+- [Milestone 8 independent company review](milestone-8-independent-company-review.md)
+
+- [Milestone 8 primary screening review](milestone-8-primary-screening-review.md)
+
+- [Milestone 8 screening evidence](milestone-8-screening-evidence.md)
+
+- [Milestone 8 screening resolution](milestone-8-screening-resolution.md)
+
+- [Milestone 8 wide source review](milestone-8-wide-source-review.md)

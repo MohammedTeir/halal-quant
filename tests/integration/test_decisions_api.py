@@ -313,3 +313,98 @@ def test_intelligence_migration_preserves_source_facts_and_signals(client, clock
     assert client.get("/health/ready").status_code == 200
     assert get(client, "/api/v1/news/classifications")["items"] == []
     assert get(client, "/api/v1/decisions")["items"] == []
+
+
+def test_earnings_coverage_window_uses_after_backwards_and_before_forwards(client, clock):
+    from types import SimpleNamespace
+
+    from sqlalchemy.orm import sessionmaker
+
+    from apps.api.db import SignalRecord
+    from packages.schemas.signals import Signal
+    from services.decision_engine import store
+    from services.decision_engine.policies import DecisionPolicy
+
+    _, signal_id = setup_sources(client, clock)
+    captured = {}
+
+    def fake_coverage(session, provider, symbol, asset_class, purpose, as_of, start, end, max_age):
+        captured[purpose] = (start, end)
+        return {
+            "provider": provider,
+            "kind": "calendar",
+            "state": "UNVERIFIED",
+            "required_feed_available": True,
+            "provider_independently_verified": False,
+            "authorized_for_entry": False,
+        }
+
+    orig = store.coverage_status
+    store.coverage_status = fake_coverage
+    try:
+        sessions = sessionmaker(client.app.state.engine)
+        with sessions() as db:
+            signal = Signal.model_validate(db.get(SignalRecord, signal_id).payload)
+            policy = DecisionPolicy(earnings_before_hours=6, earnings_after_hours=36)
+            settings = SimpleNamespace(
+                news_provider=None,
+                calendar_provider=None,
+                fomc_provider=None,
+                earnings_provider="finnhub_earnings",
+            )
+            store.intelligence_snapshot(db, signal, T0, settings, policy)
+    finally:
+        store.coverage_status = orig
+    assert captured["earnings"] == (T0 - timedelta(hours=36), T0 + timedelta(hours=6))
+
+
+def test_intelligence_snapshot_filters_calendar_by_configured_providers(client, clock):
+    from types import SimpleNamespace
+
+    from sqlalchemy.orm import sessionmaker
+
+    from apps.api.db import EconomicRecord, SignalRecord
+    from packages.schemas.signals import Signal
+    from services.decision_engine.policies import DecisionPolicy
+    from services.decision_engine.store import intelligence_snapshot
+
+    _, signal_id = setup_sources(client, clock)
+    sessions = sessionmaker(client.app.state.engine)
+    with sessions.begin() as db:
+        for idx, (provider, event_type, symbols, classes, severity) in enumerate(
+            [
+                ("federal_reserve", "central_bank", [], ["stock"], "high"),
+                ("unconfigured_feed", "macro", [], ["stock"], "high"),
+            ]
+        ):
+            db.add(
+                EconomicRecord(
+                    id=f"{idx}" * 64,
+                    provider=provider,
+                    item_id=f"evt-{idx}",
+                    revision=1,
+                    published_at=T0 - timedelta(days=1),
+                    received_at=T0 - timedelta(days=1),
+                    payload={
+                        "event_type": event_type,
+                        "scheduled_at": T0.isoformat(),
+                        "scheduled_precision": "timestamp",
+                        "scheduled_timezone": "UTC",
+                        "symbols": symbols,
+                        "asset_classes": classes,
+                        "severity": severity,
+                        "cancelled": False,
+                        "synthetic": False,
+                    },
+                )
+            )
+    with sessions() as db:
+        signal = Signal.model_validate(db.get(SignalRecord, signal_id).payload)
+        settings = SimpleNamespace(
+            news_provider=None,
+            calendar_provider=None,
+            fomc_provider="federal_reserve",
+            earnings_provider=None,
+        )
+        snap = intelligence_snapshot(db, signal, T0, settings, DecisionPolicy())
+    assert [r["source_id"] for r in snap["event_restrictions"]] == ["0" * 64]

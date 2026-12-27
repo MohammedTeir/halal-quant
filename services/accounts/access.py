@@ -118,6 +118,7 @@ def mount_accounts(app, sessions, settings):
 
     @app.post("/api/v1/auth/login")
     def login(body: Login, request: Request, response: Response):
+        email = body.email.strip().lower()
         # Persistent per-client and per-account budgets survive app/worker restarts.
         blocked = False
         with locked(sessions) as db:
@@ -128,7 +129,7 @@ def mount_accounts(app, sessions, settings):
                     ServiceState.id.like("login:%"), ~ServiceState.id.like(prefix + "%")
                 )
             )
-            for key in (request.client.host if request.client else "unknown", body.email.lower()):
+            for key in (request.client.host if request.client else "unknown", email):
                 identity = prefix + digest(key)[:40]
                 counter = db.get(ServiceState, identity)
                 if counter is None:
@@ -140,11 +141,16 @@ def mount_accounts(app, sessions, settings):
                     break
         if blocked:
             raise HTTPException(429, "Try again later", headers={"Retry-After": "900"})
+        with sessions() as db:
+            user = db.scalar(select(User).where(User.email == email))
+            stored = user.password if user and user.enabled and user.password else dummy_password
+        # Keep CPU-bound scrypt hashing outside the global account write lock.
+        valid = password_matches(body.password, stored)
+        if not valid:
+            raise HTTPException(401, "Invalid credentials")
         with locked(sessions) as db:
-            user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
-            stored = user.password if user and user.password else dummy_password
-            valid = password_matches(body.password, stored)
-            if not user or not user.enabled or not valid or not user.password:
+            user = db.scalar(select(User).where(User.email == email))
+            if not user or not user.enabled or not user.password or user.password != stored:
                 raise HTTPException(401, "Invalid credentials")
             raw, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
             db.add(
