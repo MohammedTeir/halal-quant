@@ -810,6 +810,7 @@ table.ledger th {
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
+  text-align: start;
 }
 
 table.ledger td {
