@@ -1,0 +1,23 @@
+[Unit]
+Description=Halal Quant read-only source poller (market hours + archive rotation)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=halal
+Group=halal
+WorkingDirectory=/opt/halal-quant
+EnvironmentFile=/etc/halal-quant/workers.env
+Environment=LIVE_TRADING_ENABLED=false
+ExecStart=/opt/halal-quant/.venv/bin/python -m services.paper.sources --account-file ${PAPER_ACCOUNT_FILE} --archive ${PAPER_SOURCES_ARCHIVE} --market-hours-only --prune-oldest
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/halal-quant/paper-sources
+
+[Install]
+WantedBy=multi-user.target

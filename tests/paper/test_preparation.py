@@ -138,6 +138,56 @@ def test_submit_uses_only_login_proposals_logout_and_never_approves(role, tmp_pa
     assert paths[-1].endswith("logout")
 
 
+def test_submit_handles_totp_challenge_and_setup_required(tmp_path):
+    prepare.prepare(tmp_path / "setup", NOW)
+    paths = []
+
+    def challenge_handler(request):
+        paths.append(request.url.path)
+        if request.url.path.endswith("/auth/login"):
+            return httpx.Response(
+                200, json={"requires_totp": True, "challenge": "tok-123", "expires_in": 300}
+            )
+        if request.url.path.endswith("/auth/login/totp"):
+            assert json.loads(request.content) == {"challenge": "tok-123", "code": "654321"}
+            return httpx.Response(200, json={"user": {"role": "operator"}, "csrf": "totp-csrf"})
+        assert request.headers["X-CSRF-Token"] == "totp-csrf"
+        return httpx.Response(200, json={"account_id": "a", "status": "PENDING_REVIEW"})
+
+    result = prepare.submit(
+        tmp_path / "setup",
+        "https://example.test",
+        "operator@test",
+        "secret",
+        transport=httpx.MockTransport(challenge_handler),
+        totp_prompt=lambda *_: "654321",
+    )
+    assert result["status"] == "PROPOSED_PENDING_REVIEW"
+    assert paths == [
+        "/api/v1/auth/login",
+        "/api/v1/auth/login/totp",
+        "/api/v1/paper/accounts",
+        "/api/v1/paper/runs",
+        "/api/v1/auth/logout",
+    ]
+
+    def setup_handler(request):
+        assert request.url.path.endswith("/auth/login")
+        return httpx.Response(
+            200, json={"requires_totp_setup": True, "challenge": "setup-1", "expires_in": 300}
+        )
+
+    with pytest.raises(prepare.SubmissionError, match="TOTP_SETUP_REQUIRED"):
+        prepare.submit(
+            tmp_path / "setup",
+            "https://example.test",
+            "operator@test",
+            "secret",
+            transport=httpx.MockTransport(setup_handler),
+            totp_prompt=lambda *_: pytest.fail("Should not prompt for code when setup is required"),
+        )
+
+
 @pytest.fixture
 def api_overrides():
     return {

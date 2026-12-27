@@ -248,8 +248,8 @@ def check_response(response, stage):
     )
 
 
-def submit(folder, origin, email, password, *, transport=None):
-    """Use ordinary operator auth/CSRF; never reviewer endpoints or order routes."""
+def submit(folder, origin, email, password, *, transport=None, totp_prompt=hidden):
+    """Use ordinary operator auth/CSRF (including TOTP 2FA); never reviewer endpoints or order routes."""
     parsed = urlsplit(origin)
     if (
         parsed.scheme != "https"
@@ -268,6 +268,22 @@ def submit(folder, origin, email, password, *, transport=None):
         check_response(response, "login")
         try:
             identity = response.json()
+            if identity.get("requires_totp_setup"):
+                raise SubmissionError(
+                    "TOTP_SETUP_REQUIRED: Enroll 2FA at /account/ in the web dashboard before running --submit."
+                )
+            if identity.get("requires_totp"):
+                code = totp_prompt("6-digit authenticator or recovery code (hidden): ").strip()
+                if not code:
+                    raise SubmissionError(
+                        "TOTP_CODE_REQUIRED: Enter your 6-digit authenticator or recovery code."
+                    )
+                totp_response = client.post(
+                    "/api/v1/auth/login/totp",
+                    json={"challenge": identity["challenge"], "code": code},
+                )
+                check_response(totp_response, "totp")
+                identity = totp_response.json()
             headers = {"X-CSRF-Token": identity["csrf"], "Origin": origin.rstrip("/")}
             if identity["user"]["role"] != "operator":
                 raise SubmissionError(

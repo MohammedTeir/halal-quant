@@ -86,3 +86,7 @@ mark a manual gate complete without its evidence.
 - [Milestone 8 new candidate screening (`ODFL`, `IDXX`)](milestone-8-new-candidates-screen.md)
 
 - [Milestone 8 batch 2 deep screening (`FAST`, `CTAS`, `CDNS`, `SNPS`)](milestone-8-batch2-candidates.md)
+
+- [Milestone 8 human reviewer decision packet (6 candidates + `CTAS`/`SNPS` footnotes)](milestone-8-reviewer-packet.md)
+
+- [Linux VPS worker deployment pack (systemd & Docker Compose)](../infra/linux/README.md)

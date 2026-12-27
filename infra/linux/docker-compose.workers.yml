@@ -1,0 +1,89 @@
+# Optional Docker Compose stack for running M8 upstream & paper workers on an
+# always-on non-mobile Linux host (reuses infra/docker/api.Dockerfile).
+#
+# Usage:
+#   cp infra/linux/.env.workers.example /etc/halal-quant/workers.env && chmod 600 /etc/halal-quant/workers.env
+#   docker compose -f infra/linux/docker-compose.workers.yml --env-file /etc/halal-quant/workers.env up -d
+#   # Only after human compliance approval + worker --check + PAPER_* flags enabled:
+#   docker compose -f infra/linux/docker-compose.workers.yml --env-file /etc/halal-quant/workers.env --profile paper up -d paper-worker
+
+x-worker-base: &worker-base
+  build:
+    context: ../..
+    dockerfile: infra/docker/api.Dockerfile
+    secrets:
+      - proxy_ca
+  restart: unless-stopped
+  env_file:
+    - ${WORKERS_ENV_FILE:-/etc/halal-quant/workers.env}
+  environment:
+    LIVE_TRADING_ENABLED: "false"
+  security_opt:
+    - no-new-privileges:true
+  read_only: true
+  tmpfs:
+    - /tmp
+
+services:
+  sources:
+    <<: *worker-base
+    command:
+      - .venv/bin/python
+      - -m
+      - services.paper.sources
+      - --account-file
+      - /data/paper-setup/account.json
+      - --archive
+      - /data/paper-sources
+      - --market-hours-only
+      - --prune-oldest
+    volumes:
+      - ${PAPER_SETUP_DIR:-./paper-setup}:/data/paper-setup:ro
+      - paper_sources:/data/paper-sources
+
+  # Dry-run by default (no Gemini API spend). Add --generate only when ready.
+  news-worker:
+    <<: *worker-base
+    command:
+      - /bin/sh
+      - -c
+      - |
+        [ -n "$${WORKER_SYMBOLS:-}" ] || { echo "Set WORKER_SYMBOLS to human-approved tickers"; exit 1; }
+        exec .venv/bin/python -m services.pipeline.news_worker --symbols $${WORKER_SYMBOLS} --max-per-cycle 3 --market-hours-only
+
+  signals-worker:
+    <<: *worker-base
+    command:
+      - /bin/sh
+      - -c
+      - |
+        [ -n "$${WORKER_SYMBOLS:-}" ] || { echo "Set WORKER_SYMBOLS to human-approved tickers"; exit 1; }
+        exec .venv/bin/python -m services.pipeline.signals_worker --symbols $${WORKER_SYMBOLS} --market-hours-only
+
+  # Defaults to --score 0.0 (fail-closed WAIT_SIGNAL) unless calibrated score is configured.
+  decisions-worker:
+    <<: *worker-base
+    command:
+      - /bin/sh
+      - -c
+      - |
+        [ -n "$${WORKER_SYMBOLS:-}" ] || { echo "Set WORKER_SYMBOLS to human-approved tickers"; exit 1; }
+        exec .venv/bin/python -m services.pipeline.decisions_worker --symbols $${WORKER_SYMBOLS} --market-hours-only
+
+  # Opt-in profile: start only after compliance approval, prepared protocol, and PAPER_* flags=true.
+  paper-worker:
+    <<: *worker-base
+    profiles: ["paper"]
+    command:
+      - /bin/sh
+      - -c
+      - |
+        [ -n "$${PAPER_RUN_ID:-}" ] || { echo "Set PAPER_RUN_ID before starting paper-worker"; exit 1; }
+        exec .venv/bin/python -m services.paper.worker --run-id "$${PAPER_RUN_ID}"
+
+volumes:
+  paper_sources:
+
+secrets:
+  proxy_ca:
+    file: ${HALAL_CA_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}
