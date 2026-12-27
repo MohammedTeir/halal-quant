@@ -22,7 +22,7 @@ from services.paper.schemas import OpenAccount
 
 def check(sessions, settings, run_id):
     with sessions() as db:
-        if db.scalar(text("SELECT version_num FROM alembic_version")) != "0009_paper_forward":
+        if db.scalar(text("SELECT version_num FROM alembic_version")) != "0010_totp_2fa":
             raise ValueError("Paper forward migration required")
         run = db.get(PaperRun, run_id)
         if not run:
