@@ -73,6 +73,45 @@ def test_bad_actions_rejected(case):
         normalize_actions([page], "AAPL", START, END, NOW)
 
 
+def test_action_process_date_in_window_with_earlier_ex_date():
+    # Mirrors the real actions-MU case: query starts 2026-10-29, ex_date 2026-10-14, process_date 2026-10-29.
+    page = {
+        "corporate_actions": {
+            "cash_dividends": [
+                {
+                    "id": "div-mu-1",
+                    "symbol": "MU",
+                    "ex_date": "2026-10-14",
+                    "process_date": "2026-10-29",
+                    "rate": "0.115",
+                }
+            ]
+        },
+        "next_page_token": None,
+    }
+    records = normalize_actions([page], "MU", date(2026, 10, 29), date(2026, 10, 31), NOW)
+    assert len(records) == 1
+    assert records[0].cash_amount == Decimal("0.115")
+    assert records[0].effective_at.isoformat() == "2026-10-14T04:00:00+00:00"
+
+    # Both ex_date and process_date outside the window must still fail.
+    bad = {
+        "corporate_actions": {
+            "cash_dividends": [
+                {
+                    "id": "div-mu-2",
+                    "symbol": "MU",
+                    "ex_date": "2026-10-14",
+                    "process_date": "2026-10-20",
+                    "rate": "0.115",
+                }
+            ]
+        }
+    }
+    with pytest.raises(AlpacaError):
+        normalize_actions([bad], "MU", date(2026, 10, 29), date(2026, 10, 31), NOW)
+
+
 def earnings_row(**changes):
     return {
         "symbol": "AAPL",
