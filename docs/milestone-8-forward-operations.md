@@ -11,8 +11,9 @@ implementation. No real emails or Telegram messages were sent in its tests.
 1. Preserve an encrypted backup and a tested restore before upgrading. Pull the
    new source on the API host and phone, install frozen dependencies and apply
    `alembic upgrade head` (`0009_paper_forward`). Render's existing migration/start
-   command performs this during deployment. Vercel uses the existing repository
-   static build; it now includes `paper.js`. Verify `/health/ready` after deployment.
+   command performs this during deployment. Vercel builds the Next.js terminal (`apps/web/`
+   → `apps/web/out`) including `/paper/`; FastAPI continues serving the legacy `/dashboard`
+   fallback. Verify `/health/ready` after deployment.
 2. Update the existing Telegram worker source before restarting it: older
    preflight versions recognize only schemas 0007/0008. The current notification
    worker and backup utility accept 0007, 0008 and 0009. Preserve historical M7
@@ -380,3 +381,17 @@ access, archive preservation, and unchanged direct-fetch provider/coverage behav
 The [public methodology alternative](milestone-8-public-methodology-alternative.md) provides an official-source-backed total-assets draft, avoiding the proposed historical-capitalization dependency. Use explicit `--methodology-proposal` and a fresh `--account-id`/`--output`; preparation never rewrites the submitted campaign or approves any stock. The extra receivables/cash input is required when its method threshold is selected.
 
 The user selected full independent financial and business screening before any virtual entry. Public matching screening labels alone are insufficient. The separate assets-based draft remains pending; no automatic approval or research-only screening bypass was enabled.
+
+## Continuous pipeline gaps
+
+Read-only audit (2026-12-27) of `services/`, `scripts/`, `render.yaml`, and `.github/workflows/`:
+
+1. **Automated BLS calendar fetch (HTTP 403 on Termux):** `services/macro_intelligence/acquire_bls.py` accepts `--input-file` (`bls_manual_file`, `coverage=None`), but the automated `bls` request returned HTTP 403 on Termux while returning HTTP 200 in dev. Manual file import does not satisfy automated forward coverage.
+2. **`actions-MU` corporate-action window mismatch:** `services/market_data/providers/actions.py` enforces `start <= ex_date <= end` and raises `ALPACA_INVALID_ACTIONS` when Alpaca returns a record with `ex_date: 2026-10-14` inside a `process_date: 2026-10-29` query window. Decide whether to query by `ex_date` or validate `process_date` separately before relying on corporate-action completeness.
+3. **Missing continuous upstream workers:** `services/paper/sources.py`, `services/paper/worker.py`, and `services/notifications/worker.py` exist as loops, but there is **no** continuous worker for:
+   - News classification (only one-shot `services/news_intelligence/classify_one.py` and HTTP `POST /api/v1/news/classifications/generate`).
+   - Technical signal generation (only `services/technical_signals/strategies.py` library and TradingView webhook).
+   - Decision evaluation (only HTTP `POST /api/v1/decisions/evaluate`; `services/paper/worker.py` only reads already-stored fresh `DecisionRecord` rows).
+4. **Always-on hosting & storage limits:** `render.yaml` defines only `halal-quant-api` and `halal-quant-telegram` (no `sources.py`/`paper/worker.py`, no cron jobs, and `PAPER_TRADING_ENABLED`/`PAPER_FORWARD_ENABLED` unset). `sources.py` uses local `fcntl.flock`, lacks market-hours gating, and halts at a 512 MiB archive budget.
+5. **Candidate eligibility:** see [new candidate screening](milestone-8-new-candidates-screen.md) for `ODFL` and `IDXX` primary 10-Q conservative upper-bound proofs awaiting human reviewer sign-off.
+

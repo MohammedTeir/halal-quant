@@ -79,8 +79,8 @@ node scripts/configure_vercel_api.mjs https://YOUR-API.onrender.com
 1. افتح [Vercel New Project](https://vercel.com/new)، واربط GitHub، ثم **Import**
    للمستودع نفسه `MohammedTeir/halal-quant`، دون إنشاء نسخة أو مستودع آخر.
 2. استخدم Root Directory = جذر المستودع، وFramework Preset = **Other**.
-   إعدادات المستودع تحدد Build Command = `node scripts/build_dashboard.mjs`
-   وOutput Directory = `dist`. لا يحتاج هذا البناء تثبيت حزم npm.
+   إعدادات المستودع (`vercel.json`) تحدد Install Command = `npm --prefix apps/web ci`
+   وBuild Command = `npm --prefix apps/web run build` وOutput Directory = `apps/web/out`.
 3. لا تضف قاعدة البيانات أو رمز البوت أو مفاتيح البروكر إلى Vercel.
 4. انشر فرع `main` واحفظ رابط الموقع الفعلي. أرسله في المحادثة.
 5. في Render → خدمة API → Environment، اضبط `PUBLIC_BASE_URL` إلى رابط

@@ -178,20 +178,22 @@ This uses a temporary database and mocked HTTP responses. For actual use, config
 your backend's ignored `.env` or deployment secrets; follow [Gemini setup](docs/gemini.md).
 Never expose GEMINI_API_KEY to the frontend, source control or a client request body.
 
-### Dashboard (Milestone 7 initial increment)
+### Dashboard (Milestone 7 + Warm Alabaster `apps/web/` terminal)
 
-Open `/dashboard` after starting the API. English is the default; choose العربية for Arabic and RTL. Sign in with an invited account to manage your sessions and Telegram preferences. The dashboard includes signal/decision views, broker observation freshness, research reports, audit and notification previews. A separately configured worker delivers queued Telegram notifications. See the [dashboard guide](docs/dashboard.md) and [accounts/Telegram setup](docs/milestone-7-accounts-telegram.md).
+The primary production frontend lives in `apps/web/` (Next.js 15 App Router + React 19 + TypeScript static export, built to `apps/web/out` by `vercel.json` and following [`DESIGN.md`](DESIGN.md)). It defaults to English (LTR) with العربية (RTL) switching, self-hosted `IBM Plex` fonts, strict CSP, and same-origin rewrites to the FastAPI API.
+
+The legacy static prototype in `apps/dashboard/static/` remains available at `http://127.0.0.1:8000/dashboard` for direct FastAPI local inspection and backward-compatible deployment tests. See the [dashboard guide](docs/dashboard.md) and [accounts/Telegram setup](docs/milestone-7-accounts-telegram.md).
 
 ### Accounts and Telegram (Milestone 7)
 
 The English-default dashboard supports Arabic, invitation-only accounts, backend
 roles, revocable server sessions, administrator-assisted password recovery,
 verified Telegram destinations and a durable delivery outbox. Apply migration
-`0007_access_delivery` (or current head `0009_paper_forward`), bootstrap your administrator locally, and configure the
+`0007_access_delivery` (or current head `0009_paper_forward`; `0010_totp_2fa` once TOTP PR #5 is merged), bootstrap your administrator locally, and configure the
 bot token only on the server. Follow the [accounts, BotFather and worker guide](docs/milestone-7-accounts-telegram.md).
 Software verification is separate from your deployment's real-message acceptance;
 no emails or real Telegram messages are sent by tests.
 
-For Vercel + Render with external Neon/Supabase PostgreSQL, follow the [Arabic deployment guide](docs/deploy-vercel-render.ar.md). `vercel.json` currently rewrites API and health requests to `https://halal-quant.onrender.com`; update that origin with `scripts/configure_vercel_api.mjs` before deploying to a different Render service.
+For Vercel + Render with external Neon/Supabase PostgreSQL, follow the [Arabic deployment guide](docs/deploy-vercel-render.ar.md). `vercel.json` builds `apps/web/out` and rewrites `/api/v1/*` and `/health/*` to `https://halal-quant.onrender.com`; update that origin with `scripts/configure_vercel_api.mjs` before deploying to a different Render service.
 
 For a free Render API, use the [manual setup without Blueprint](docs/deploy-render-free.md). Continuous Telegram delivery still requires a suitable worker host. Note that `infra/docker/api.Dockerfile` expects a BuildKit secret (`id=proxy_ca,required=true`), and `docker-compose.yml` forwards only the core API keys (see `.env.example` for M5–M8 settings).

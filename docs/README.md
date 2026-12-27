@@ -82,3 +82,5 @@ mark a manual gate complete without its evidence.
 - [Milestone 8 screening resolution](milestone-8-screening-resolution.md)
 
 - [Milestone 8 wide source review](milestone-8-wide-source-review.md)
+
+- [Milestone 8 new candidate screening (`ODFL`, `IDXX`)](milestone-8-new-candidates-screen.md)
