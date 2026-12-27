@@ -995,6 +995,9 @@ table.ledger td.num-col {
     inset-block: 0;
     inset-inline-start: 0;
     transform: translateX(-100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform var(--dur-med) var(--ease-ui), visibility 0s linear var(--dur-med);
   }
 
   .rail-inner {
@@ -1008,6 +1011,9 @@ table.ledger td.num-col {
 
   .rail.rail-open {
     transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform var(--dur-med) var(--ease-ui), visibility 0s linear 0s;
   }
 
   .drawer-close {

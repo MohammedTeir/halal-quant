@@ -19,6 +19,8 @@
 | 2026-12-27 | Cache immutable `/_next/static/*` assets (`max-age=31536000, immutable`) while keeping `Cache-Control: no-store` on HTML and `/api/v1/*`. | Resolves Phase 4 baseline finding where static CSS returned `no-store`. |
 | 2026-12-27 | Keep legacy `apps/dashboard/static/*` + `scripts/build_dashboard.mjs` intact alongside `apps/web/`. | Preserves existing FastAPI `/dashboard` routes and Python/Node deployment tests while Vercel builds and serves `apps/web/out`. |
 | 2026-12-27 | Order `/_next/static/(.*)` *after* `/(.*)` in `vercel.json` headers and set `table.ledger th { text-align: start; }`. | Vercel merges headers in order and lets the last matching key win (fixing live `no-store` override on hashed bundles); explicit `text-align: start` overrides UA `th` centering in EN/AR while `th.num-col` preserves `text-align: end`. |
+| 2026-12-27 | Hide closed mobile drawer (`< 1024px`) with `inert`, `aria-hidden`, `visibility: hidden`, and `pointer-events: none`, plus `aria-controls` and focus restore. | Live prod check caught off-screen `.drawer-close` remaining visible/focusable when the drawer was closed. |
+| 2026-12-27 | Keep native `18×18px` checkboxes inside `min-height: 44px` `.checkbox-row` `<label>` elements on `/account/`. | Preserves crisp institutional checkbox sizing while meeting WCAG 2.5.8 via the `>= 44px` clickable label target. (Note: raw bounding-box scripts flag the inner `<input>` on populated Telegram rows.) |
 
 ---
 
@@ -240,3 +242,10 @@ When implementing UI changes in this repository (Phase 2 Next.js + TS migration 
 
 *Post-v2 polish applied after scoring:* sticky full-height `.rail-inner` sidebar, ochre `Live trading: Disabled` semantic alignment, full-width primary login CTA + `text-wrap: balance`, labeled session expiry + sentence-case worker polling status + inline `/link CODE` chip, admin `You` badge / self-disable guard / dirty-state `Save role`, and mobile start-aligned action rows.
 
+### Live Production Smoke Check (2026-12-27, post-PR #3 `c1a6c59`)
+- **Read-only authenticated check on `https://halal-quant.vercel.app` (single login, zero mutations):**
+  - `axe-core`: `0` violations across all 13 live views (`37–44` passes per view).
+  - Security & Errors: `0` JS page errors, `0` CSP violations, `0` failed requests (`1` expected initial unauth `/api/v1/auth/me` `401` on `/login/`).
+  - Caching: sampled `/_next/static/*` CSS & JS bundles returned `public, max-age=31536000, immutable`; HTML, `/favicon.ico`, `/health/ready`, and `/api/v1/*` returned `no-store`.
+  - Layout & Typography: `0` horizontal overflows (`1366px` and `390px`, EN & AR), self-hosted `IBM Plex Sans`, `IBM Plex Sans Arabic`, and `IBM Plex Mono` loaded, `verify_history` absent on every view, `table.ledger th` computed `textAlign` verified (`start` on text columns, `end` on `num-col`).
+  - Findings addressed in PR #4: closed mobile drawer now sets `inert`, `aria-hidden`, `visibility: hidden`, and `pointer-events: none` with focus restore; `/account/` `18×18px` checkboxes remain inside `min-height: 44px` `.checkbox-row` labels.

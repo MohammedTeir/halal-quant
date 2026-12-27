@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -53,8 +53,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { lang, setLang, t } = useI18n();
   const { user, checked, waking, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement | null>(null);
 
   const isLoginRoute = matchesRoute(pathname, "/login/");
+
+  const closeDrawer = useCallback((restoreFocus = false) => {
+    setDrawerOpen(false);
+    if (restoreFocus && isMobile) {
+      requestAnimationFrame(() => menuBtnRef.current?.focus());
+    }
+  }, [isMobile]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -71,11 +89,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setDrawerOpen(false);
+      if (event.key === "Escape" && drawerOpen) closeDrawer(true);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [closeDrawer, drawerOpen]);
 
   if (isLoginRoute) {
     return (
@@ -122,10 +140,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="shell">
       <div
         className={`drawer-backdrop${drawerOpen ? " open" : ""}`}
-        onClick={() => setDrawerOpen(false)}
+        onClick={() => closeDrawer(false)}
         aria-hidden="true"
       />
-      <aside className={`rail${drawerOpen ? " rail-open" : ""}`} aria-label={t("workspaceLabel")}>
+      <aside
+        id="workspace-drawer"
+        className={`rail${drawerOpen ? " rail-open" : ""}`}
+        aria-label={t("workspaceLabel")}
+        aria-hidden={isMobile && !drawerOpen ? true : undefined}
+        inert={isMobile && !drawerOpen}
+      >
         <div className="rail-inner">
           <div className="rail-head">
             <Link href="/" className="brand">
@@ -136,9 +160,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </span>
             </Link>
             <button
+              ref={drawerCloseRef}
               type="button"
               className="drawer-close"
-              onClick={() => setDrawerOpen(false)}
+              onClick={() => closeDrawer(true)}
               aria-label={t("menuClose")}
             >
               <IconClose />
@@ -186,10 +211,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <header className="topbar">
           <div className="topbar-start">
             <button
+              ref={menuBtnRef}
               type="button"
               className="menu-btn"
-              onClick={() => setDrawerOpen(true)}
+              onClick={() => {
+                setDrawerOpen(true);
+                requestAnimationFrame(() => drawerCloseRef.current?.focus());
+              }}
               aria-label={t("menuOpen")}
+              aria-controls="workspace-drawer"
               aria-expanded={drawerOpen}
             >
               <IconMenu />
