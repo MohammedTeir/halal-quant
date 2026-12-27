@@ -12,3 +12,6 @@ node_modules/
 
 /dist/
 /.vercel/
+apps/web/out/
+apps/web/next-env.d.ts
+*.tsbuildinfo
