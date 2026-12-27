@@ -1,0 +1,23 @@
+[Unit]
+Description=Halal Quant news classification worker (dry-run default unless --generate added)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=halal
+Group=halal
+WorkingDirectory=/opt/halal-quant
+EnvironmentFile=/etc/halal-quant/workers.env
+Environment=LIVE_TRADING_ENABLED=false
+# Unbraced $WORKER_SYMBOLS intentionally splits space-separated symbols in systemd ExecStart.
+ExecStart=/opt/halal-quant/.venv/bin/python -m services.pipeline.news_worker --symbols $WORKER_SYMBOLS --max-per-cycle 3 --market-hours-only
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

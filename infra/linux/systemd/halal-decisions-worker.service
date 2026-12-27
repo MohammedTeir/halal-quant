@@ -1,0 +1,22 @@
+[Unit]
+Description=Halal Quant decision evaluation worker (fail-closed default --score 0.0)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=halal
+Group=halal
+WorkingDirectory=/opt/halal-quant
+EnvironmentFile=/etc/halal-quant/workers.env
+Environment=LIVE_TRADING_ENABLED=false
+ExecStart=/opt/halal-quant/.venv/bin/python -m services.pipeline.decisions_worker --symbols $WORKER_SYMBOLS --market-hours-only
+Restart=on-failure
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
