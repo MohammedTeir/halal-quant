@@ -36,8 +36,35 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
-def prepare(folder, now=None, *, methodology_proposal=None, account_id=None):
+def parse_symbols(raw_symbols):
+    """Parse TICKER or TICKER:sector entries into an ordered {symbol: sector} mapping."""
+    from services.controls.drafts import SECTORS
+
+    universe = {}
+    for entry in raw_symbols:
+        token = entry.strip()
+        if not token:
+            raise ValueError("Empty symbol entry")
+        if ":" in token:
+            sym_raw, sector_raw = token.split(":", 1)
+            sym = sym_raw.strip().upper()
+            sector = sector_raw.strip().lower()
+        else:
+            sym = token.upper()
+            sector = SECTORS.get(sym, "")
+        if not sym or not sector:
+            raise ValueError(f"Specify sector as {sym or 'SYMBOL'}:<sector>")
+        if sym in universe:
+            raise ValueError(f"Duplicate symbol: {sym}")
+        universe[sym] = sector
+    if not universe:
+        raise ValueError("At least one symbol is required")
+    return universe
+
+
+def prepare(folder, now=None, *, methodology_proposal=None, account_id=None, symbols=None):
     now = now or utcnow()
+    selected_universe = parse_symbols(symbols) if symbols is not None else None
     selected_method = (
         MethodologyApproval.model_validate_json(methodology_proposal.read_text())
         if methodology_proposal
@@ -60,6 +87,8 @@ def prepare(folder, now=None, *, methodology_proposal=None, account_id=None):
         existing_account = OpenAccount.model_validate_json((folder / "account.json").read_text())
         if account_id and existing_account.account_id != account_id:
             raise ValueError("Prepared account ID differs; use a fresh output directory")
+        if selected_universe is not None and existing_account.universe != selected_universe:
+            raise ValueError("Prepared universe differs; preserve it and use a fresh directory")
         if (
             selected_method
             and MethodologyApproval.model_validate_json(
@@ -76,8 +105,15 @@ def prepare(folder, now=None, *, methodology_proposal=None, account_id=None):
     )
     if selected_method and account_id == account.account_id:
         raise ValueError("Use a fresh account ID for the alternative methodology")
+    updates = {}
     if account_id:
-        account = OpenAccount.model_validate(account.model_dump() | {"account_id": account_id})
+        updates["account_id"] = account_id
+    if selected_universe is not None:
+        updates["universe"] = selected_universe
+        updates["provider_symbols"] = {sym: sym for sym in selected_universe}
+        updates["asset_classes"] = {sym: "stock" for sym in selected_universe}
+    if updates:
+        account = OpenAccount.model_validate(account.model_dump() | updates)
     policy = account.policy.model_copy(
         update={
             "version": account.account_id + "-policy-v1",
@@ -326,6 +362,11 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("data/paper-setup"))
     parser.add_argument("--methodology-proposal", type=Path)
     parser.add_argument("--account-id")
+    parser.add_argument(
+        "--symbols",
+        nargs="+",
+        help="Optional approved stock universe (TICKER or TICKER:sector); defaults to legacy draft list",
+    )
     parser.add_argument("--configure-sources", action="store_true")
     parser.add_argument("--poll", action="store_true")
     parser.add_argument("--submit", action="store_true")
@@ -338,6 +379,8 @@ def main():
             options["methodology_proposal"] = args.methodology_proposal
         if args.account_id:
             options["account_id"] = args.account_id
+        if args.symbols:
+            options["symbols"] = args.symbols
         manifest = prepare(args.output.resolve(), **options)
         if args.configure_sources:
             configure(ROOT / ".env")

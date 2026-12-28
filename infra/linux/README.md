@@ -12,8 +12,9 @@ Ready-to-use `systemd` and Docker Compose templates for running Halal Quant's re
    ```bash
    uv run python -m services.paper.prepare \
      --output /var/lib/halal-quant/paper-setup \
-     --account-id ftse-forward-YYYYMMDD \
-     --methodology-proposal examples/controls/ftse-assets-methodology-proposal.json \
+     --account-id ftse-forward-20261228 \
+     --symbols ODFL IDXX FAST CDNS \
+     --methodology-proposal examples/controls/m8-pending-20261227/methodology-ftse-yasaar-draft.json \
      --submit
    ```
    With `TOTP_REQUIRED=true`, `--submit` prompts hidden for your 6-digit authenticator or recovery code via `/api/v1/auth/login/totp`.
