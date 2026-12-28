@@ -56,11 +56,12 @@ Before changing any record from `PENDING_REVIEW` to `APPROVED` in the controls A
   uv run python -m services.controls.drafts --output data/review-drafts --symbols ODFL IDXX FAST CDNS --refresh-ftse-pdf
   ```
   Upload edited drafts directly in the dashboard at **`/reviews/`** using a **`reviewer`** role login (no `curl` required).
-- [ ] **Create fresh isolated account/protocol:** `prepare.py` requires **both** `--account-id <fresh-id>` and a fresh `--output <dir>` when passing `--methodology-proposal`:
+- [ ] **Create fresh isolated account/protocol:** `prepare.py` requires **both** `--account-id <fresh-id>` and a fresh `--output <dir>` when passing `--methodology-proposal`, plus `--symbols` so the immutable account contains only your approved tickers instead of the legacy `AAPL`–`MU` draft:
   ```bash
   uv run python -m services.paper.prepare \
     --output data/paper-setup-ftse-v1 \
-    --account-id ftse-forward-20261227 \
+    --account-id ftse-forward-20261228 \
+    --symbols ODFL IDXX FAST CDNS \
     --methodology-proposal examples/controls/m8-pending-20261227/methodology-ftse-yasaar-draft.json
   ```
   *(Add `--submit` only after human review; with `TOTP_REQUIRED=true`, `prepare.py` now prompts hidden for your 6-digit authenticator or recovery code via `/api/v1/auth/login/totp`.)*

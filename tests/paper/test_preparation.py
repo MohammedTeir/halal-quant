@@ -34,6 +34,42 @@ def test_preparation_is_pending_hash_bound_idempotent_and_does_not_invent_screen
         prepare.prepare(folder)
 
 
+def test_prepare_custom_symbols_and_mismatch_guard(tmp_path):
+    folder = tmp_path / "custom"
+    prepare.prepare(
+        folder,
+        NOW,
+        account_id="ftse-custom-test",
+        symbols=["ODFL", "IDXX", "FAST", "CDNS", "ACME:materials"],
+    )
+    account = OpenAccount.model_validate_json((folder / "account.json").read_text())
+    assert account.universe == {
+        "ODFL": "industrials",
+        "IDXX": "healthcare",
+        "FAST": "industrials",
+        "CDNS": "technology",
+        "ACME": "materials",
+    }
+    assert set(account.provider_symbols) == set(account.universe)
+    assert all(v == "stock" for v in account.asset_classes.values())
+
+    # Re-running with the same symbols is idempotent
+    prepare.prepare(
+        folder,
+        NOW,
+        account_id="ftse-custom-test",
+        symbols=["ODFL", "IDXX", "FAST", "CDNS", "ACME:materials"],
+    )
+
+    # Re-running with a different universe is rejected
+    with pytest.raises(ValueError, match="universe differs"):
+        prepare.prepare(folder, NOW, account_id="ftse-custom-test", symbols=["ODFL"])
+
+    # Unknown bare ticker without :sector is rejected cleanly
+    with pytest.raises(ValueError, match="Specify sector"):
+        prepare.prepare(tmp_path / "unknown", NOW, account_id="ftse-unknown-test", symbols=["ZZZZ"])
+
+
 def test_source_configuration_preserves_secrets_and_rejects_conflicts_before_writing(
     tmp_path, monkeypatch
 ):
