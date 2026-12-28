@@ -1,0 +1,59 @@
+{
+  "note": "DRAFT PENDING HUMAN REVIEW \u2014 not approved. IDEXX Laboratories, Inc. (IDXX) 10-Q period 2026-09-30 (accession 0000874716-26-000135). All values in USD (from 10-Q USD thousands). Debt includes $474M credit facility line; impure_revenue conservatively includes equity investment gain. Open items: Confirm \u00a74.3.1 business-activity classification of veterinary diagnostics (including Livestock, Poultry and Dairy segment; diagnostics are not pork food production).; Verify Note on Instrument Rental Arrangements (sales-type leases) for any imputed customer financing interest.; Classify Equity investments ($29,047k) and Gain on equity investment ($4,703k 9M 2026); even if fully charged as non-compliant, combined ratio is 0.1924% <= 5.0%.; Note: automated SEC companyfacts script missed the separate Credit Facility balance-sheet line ($474,000k); primary 10-Q HTML filing is authoritative.",
+  "references": [
+    "https://www.sec.gov/Archives/edgar/data/874716/000087471626000135/idxx-20260930.htm"
+  ],
+  "record_id": "asset-idxx-2026-09-30-draft",
+  "sector": "healthcare",
+  "assessment": {
+    "symbol": "IDXX",
+    "asset_class": "stock",
+    "status": "PENDING",
+    "methodology": "paper-ftse-assets-core-v1",
+    "evidence": {
+      "evidence_id": "sec-idxx-2026-09-30",
+      "provider": "sec_edgar",
+      "document_sha256": "9e17e67c9b38d02a73f7e3a7353464d855a27593a19ca4995b664ebe5f2cbbc1",
+      "observed_at": "2026-12-27T19:36:52.448492Z",
+      "recorded_at": "2026-12-27T19:36:52.448492Z",
+      "effective_at": "2026-12-27T19:36:52.448492Z",
+      "expires_at": "2027-02-25T19:36:52.448492Z"
+    },
+    "purification_guidance": "Pending human Shariah/compliance review. Confirm FTSE Yasaar v4.6 \u00a74.4 dividend purification applicability and exact ratio before approving.",
+    "business_activity_pass": null,
+    "financial_ratios_pass": null,
+    "fund_mandate_pass": null,
+    "holdings_process_pass": null,
+    "fund_structure_pass": null,
+    "shariah_supervision_pass": null,
+    "gold_ownership_pass": null,
+    "gold_possession_pass": null,
+    "gold_custody_pass": null,
+    "gold_settlement_pass": null,
+    "gold_redemption_pass": null
+  },
+  "instrument": {
+    "symbol": "IDXX",
+    "asset_class": "stock",
+    "kind": "equity",
+    "evidence": {
+      "evidence_id": "sec-idxx-2026-09-30",
+      "provider": "sec_edgar",
+      "document_sha256": "9e17e67c9b38d02a73f7e3a7353464d855a27593a19ca4995b664ebe5f2cbbc1",
+      "observed_at": "2026-12-27T19:36:52.448492Z",
+      "recorded_at": "2026-12-27T19:36:52.448492Z",
+      "effective_at": "2026-12-27T19:36:52.448492Z",
+      "expires_at": "2027-02-25T19:36:52.448492Z"
+    },
+    "settlement_and_possession_pass": null
+  },
+  "financials": {
+    "denominator": "total_assets",
+    "denominator_value": "3707109000",
+    "debt": "848877000",
+    "interest_assets": "197536000",
+    "total_revenue": "3571642000",
+    "impure_revenue": "6873000",
+    "receivables_cash": "813335000"
+  }
+}

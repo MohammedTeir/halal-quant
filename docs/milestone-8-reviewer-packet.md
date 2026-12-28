@@ -51,13 +51,17 @@ Before changing any record from `PENDING_REVIEW` to `APPROVED` in the controls A
   - `CDNS`: Note 12 investment activity and NQDC trust securities (\$88.6M + \$8.6M gains), plus confirming AP/accrued liabilities contain no borrowings.
 - [ ] **`CTAS` (only if included):** FY26 10-K breakdown of `Accrued liabilities` and `Investments` (\$448.9M), interest-rate lock derivative policy, and pending \$5.5B UniFirst financing impact.
 - [ ] **`SNPS` (only if included):** Shariah ruling on Processor IP Solutions one-time divestiture gain (`0.9685%`–`1.4246%` excl. vs `5.3177%` net / `5.7771%` gross), `Other, net` (\$21.9M), and employee loan program restricted cash (\$4.7M).
-- [ ] **Methodology proposal freshness warning:** `examples/controls/ftse-assets-methodology-proposal.json` carries `"expires_at": "2026-12-30T18:34:18.989509Z"` (3 days from `2026-12-27`). Re-observe and refresh the methodology evidence document before submitting a 20-day forward campaign.
+- [ ] **Methodology proposal freshness warning:** `examples/controls/ftse-assets-methodology-proposal.json` carries `"expires_at": "2026-12-30T18:34:18.989509Z"`. A freshly verified `PENDING` bundle (live FTSE Yasaar v4.6 PDF SHA-256 `cb8273205a1276489fa2f984424c33d50cba3f5b56f5886c5b57a19d641cc021` confirmed on `2026-12-27`, valid 60 days) is ready in [`examples/controls/m8-pending-20261227/`](../examples/controls/m8-pending-20261227/), or regenerate anytime via:
+  ```bash
+  uv run python -m services.controls.drafts --output data/review-drafts --symbols ODFL IDXX FAST CDNS --refresh-ftse-pdf
+  ```
+  Upload edited drafts directly in the dashboard at **`/reviews/`** using a **`reviewer`** role login (no `curl` required).
 - [ ] **Create fresh isolated account/protocol:** `prepare.py` requires **both** `--account-id <fresh-id>` and a fresh `--output <dir>` when passing `--methodology-proposal`:
   ```bash
   uv run python -m services.paper.prepare \
     --output data/paper-setup-ftse-v1 \
     --account-id ftse-forward-20261227 \
-    --methodology-proposal examples/controls/ftse-assets-methodology-proposal.json
+    --methodology-proposal examples/controls/m8-pending-20261227/methodology-ftse-yasaar-draft.json
   ```
   *(Add `--submit` only after human review; with `TOTP_REQUIRED=true`, `prepare.py` now prompts hidden for your 6-digit authenticator or recovery code via `/api/v1/auth/login/totp`.)*
 - [ ] **Host & paper flags:** Deploy workers using [`infra/linux/README.md`](../infra/linux/README.md), verify `actions-MU` and BLS HTTP 200 on the Linux host, and only then enable `PAPER_TRADING_ENABLED=true` and `PAPER_FORWARD_ENABLED=true` while keeping `LIVE_TRADING_ENABLED=false`.
