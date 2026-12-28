@@ -75,6 +75,45 @@ def test_pagination_session_close_mapping_and_snapshot(tmp_path):
         save_snapshot(output, snapshot)
 
 
+def test_consecutive_daily_early_close_requires_matching_schedule(tmp_path):
+    """Dec 23 16:00 ET -> Dec 24 13:00 ET is 21h (<86400s) and must pass only with schedule.json."""
+    cal = [
+        {"date": "2026-12-23", "open": "09:30", "close": "16:00"},
+        {"date": "2026-12-24", "open": "09:30", "close": "13:00"},
+        {"date": "2026-12-28", "open": "09:30", "close": "16:00"},
+    ]
+    bars = [
+        {"t": f"{day}T05:00:00Z", "o": 100, "h": 102, "l": 99, "c": 101, "v": 1000}
+        for day in ("2026-12-23", "2026-12-24", "2026-12-28")
+    ]
+
+    def handler(request):
+        if request.url.host == "paper-api.alpaca.markets":
+            return httpx.Response(200, json=cal)
+        return httpx.Response(200, json={"symbol": "ODFL", "bars": bars, "next_page_token": None})
+
+    snapshot = fetch(
+        handler,
+        symbol="ODFL",
+        start=date(2026, 12, 23),
+        end=date(2026, 12, 28),
+        clock=lambda: datetime(2026, 12, 29, 12, 0, tzinfo=UTC),
+    )
+    output = tmp_path / "with_schedule"
+    save_snapshot(output, snapshot)
+    data = load_csv(output / "bars.csv", output / "metadata.json")
+    assert len(data.bars) == 3
+    assert [stamp.hour for stamp in data.bars.index] == [21, 18, 21]
+
+    # Without sibling schedule.json, the strict <86400s overlap check still rejects it.
+    without = tmp_path / "without_schedule"
+    without.mkdir()
+    (without / "bars.csv").write_bytes((output / "bars.csv").read_bytes())
+    (without / "metadata.json").write_bytes((output / "metadata.json").read_bytes())
+    with pytest.raises(ValueError, match="Bars overlap the declared timeframe"):
+        load_csv(without / "bars.csv", without / "metadata.json")
+
+
 @pytest.mark.parametrize(
     "case",
     [

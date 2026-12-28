@@ -59,6 +59,38 @@ class Dataset:
         }
 
 
+def _valid_daily_early_closes(csv_path: Path, index: pd.DatetimeIndex, spec: DataSpec) -> bool:
+    """Permit <24h consecutive daily bars only when sibling schedule.json confirms distinct exchange closes."""
+    if spec.timeframe_seconds != 86400 or spec.asset_class not in ("stock", "etf"):
+        return False
+    schedule_path = csv_path.parent / "schedule.json"
+    if not schedule_path.exists():
+        return False
+    from datetime import UTC
+    from zoneinfo import ZoneInfo
+
+    from services.market_data.sessions import Schedule
+
+    try:
+        schedule = Schedule.model_validate_json(schedule_path.read_text())
+    except (ValueError, OSError):
+        return False
+    if schedule.venue != "US_EQUITIES" or schedule.symbol != spec.symbol:
+        return False
+    ny = ZoneInfo("America/New_York")
+    valid_closes = {s.closes_at.astimezone(UTC) for s in schedule.sessions}
+    seen_days = set()
+    for stamp in index:
+        dt = stamp.to_pydatetime().astimezone(UTC)
+        if dt not in valid_closes:
+            return False
+        local_day = dt.astimezone(ny).date()
+        if local_day in seen_days:
+            return False
+        seen_days.add(local_day)
+    return True
+
+
 def load_csv(
     csv_path: str | Path, metadata_path: str | Path, *, allow_raw_for_audit=False
 ) -> Dataset:
@@ -96,7 +128,9 @@ def load_csv(
         | (frame.High < frame[["Open", "Close"]].max(axis=1))
     ).any():
         raise ValueError("Invalid OHLC bounds")
-    if (index.to_series().diff().dropna().dt.total_seconds() < spec.timeframe_seconds).any():
+    if (
+        index.to_series().diff().dropna().dt.total_seconds() < spec.timeframe_seconds
+    ).any() and not _valid_daily_early_closes(Path(csv_path), index, spec):
         raise ValueError("Bars overlap the declared timeframe")
     if (
         not allow_raw_for_audit
